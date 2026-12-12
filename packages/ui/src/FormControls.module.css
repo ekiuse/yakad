@@ -53,12 +53,18 @@
 .chipWrap { display: inline-flex; align-items: center; gap: 2px; }
 .chip { position: relative; display: inline-flex; min-block-size: 32px; align-items: center; justify-content: center; gap: 8px; padding: 5px 12px; border: 1px solid var(--md-comp-form-chip-outline-color, var(--md-sys-color-outline)); border-radius: var(--md-comp-form-chip-shape, 8px); background: var(--md-comp-form-chip-container-color, var(--md-sys-color-surface)); color: var(--md-comp-form-chip-content-color, var(--md-sys-color-on-surface-variant)); font: var(--md-sys-typescale-label-large-font); letter-spacing: var(--md-sys-typescale-label-large-tracking); cursor: pointer; transition: background-color var(--md-sys-motion-duration-short3, 150ms) var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)), border-color var(--md-sys-motion-duration-short3, 150ms) var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)), color var(--md-sys-motion-duration-short3, 150ms) var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)); }
 .chip[data-selected="true"] { border-color: transparent; background: var(--md-comp-form-chip-selected-container-color, var(--md-sys-color-secondary-container)); color: var(--md-comp-form-chip-selected-content-color, var(--md-sys-color-on-secondary-container)); }
-.chip[data-variant="suggestion"] { border-color: transparent; }
-.chip[data-variant="assist"] { border-color: var(--md-sys-color-outline-variant); }
-.chip[data-variant="input"] { border-color: transparent; background: var(--md-sys-color-surface-container-high); }
+.chip.suggestion { border-color: transparent; }
+.chip.assist { border-color: var(--md-sys-color-outline-variant); }
+.chip.input { border-color: transparent; background: var(--md-sys-color-surface-container-high); }
 .chip:disabled { border-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent); background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent); color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent); cursor: not-allowed; }
 .chipIcon { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; inline-size: 18px; block-size: 18px; }
 .chipRemove { display: inline-flex; inline-size: 28px; block-size: 28px; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: transparent; color: var(--md-sys-color-on-surface-variant); cursor: pointer; }
+.chipRemove::before { position: absolute; z-index: 0; inset: 0; border-radius: inherit; background: var(--md-sys-color-on-surface); content: ""; opacity: 0; pointer-events: none; transition: opacity var(--md-sys-motion-duration-short3, 150ms) var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)); }
+.chipRemove:hover:not(:disabled)::before { opacity: var(--md-sys-state-hover-state-layer-opacity, 0.12); }
+.chipRemove:focus-visible::before { opacity: var(--md-sys-state-focus-state-layer-opacity, 0.12); }
+.chipRemove:active:not(:disabled)::before { opacity: var(--md-sys-state-pressed-state-layer-opacity, 0.12); }
+.chipRemove > span { position: relative; z-index: 1; }
+.chipRemove:focus-visible { outline: calc(var(--md-sys-state-focus-indicator-thickness, 3) * 1px) solid var(--md-sys-color-secondary); outline-offset: calc(var(--md-sys-state-focus-indicator-outer-offset, 2) * 1px); }
 .selectTrigger { display: inline-flex; inline-size: 100%; min-inline-size: 160px; min-block-size: 56px; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px; border: 1px solid var(--md-comp-form-select-outline-color, var(--md-sys-color-outline)); border-radius: var(--md-comp-form-select-shape, 4px); background: var(--md-comp-form-select-container-color, var(--md-sys-color-surface-container)); color: var(--md-comp-form-select-content-color, var(--md-sys-color-on-surface)); font: var(--md-sys-typescale-body-large-font); letter-spacing: var(--md-sys-typescale-body-large-tracking); text-align: start; cursor: pointer; }
 .selectTrigger[aria-invalid="true"] { border-color: var(--md-sys-color-error); }
 .selectTrigger:disabled { opacity: .38; cursor: not-allowed; }
@@ -75,8 +81,8 @@
 .searchBar { display: flex; inline-size: 100%; min-block-size: var(--md-comp-form-search-bar-height, 56px); align-items: center; gap: 12px; padding-inline: 16px; border: 1px solid transparent; border-radius: var(--md-comp-form-search-bar-shape, 999px); background: var(--md-comp-form-search-bar-container-color, var(--md-sys-color-surface-container-high)); color: var(--md-comp-form-search-bar-content-color, var(--md-sys-color-on-surface)); transition: border-color var(--md-sys-motion-duration-short3, 150ms) var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)), box-shadow var(--md-sys-motion-duration-short3, 150ms) var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)); }
 .searchBar[data-invalid="true"] { border-color: var(--md-sys-color-error); }
 .searchBar:focus-within { border-color: var(--md-sys-color-primary); }
-.searchBar[data-size="small"] { min-block-size: 48px; }
-.searchBar[data-variant="fullScreen"] { border-radius: 0; }
+.searchBar.small { min-block-size: 48px; }
+.searchBar.fullScreen { border-radius: 0; }
 .searchInput { flex: 1; inline-size: 100%; min-inline-size: 0; border: 0; outline: 0; background: transparent; color: inherit; font: var(--md-sys-typescale-body-large-font); letter-spacing: var(--md-sys-typescale-body-large-tracking); }
 .searchInput::placeholder { color: var(--md-comp-form-search-bar-placeholder-color, var(--md-sys-color-on-surface-variant)); opacity: 1; }
 .searchIcon { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; color: var(--md-sys-color-on-surface-variant); }
@@ -166,7 +172,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .switchRoot, .switchThumb, .chip, .searchBar, .timeDialHand, .timeDialItem { transition: none; }
+    .switchRoot, .switchThumb, .chip, .chipRemove::before, .searchBar, .timeDialHand, .timeDialItem { transition: none; }
 }
 @media (forced-colors: active) {
     .switchRoot, .sliderThumb, .chip, .selectTrigger, .searchBar, .textArea, .dateTrigger, .timeTrigger { border: 1px solid ButtonText; }

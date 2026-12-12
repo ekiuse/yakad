@@ -42,10 +42,10 @@
     scroll-snap-stop: normal;
 }
 
-.item[data-size="small"] { --carousel-item-size: 30%; }
-.item[data-size="medium"] { --carousel-item-size: 48%; }
-.item[data-size="large"] { --carousel-item-size: 72%; }
-.item[data-size="full"] { --carousel-item-size: 100%; }
+.item.small { --carousel-item-size: 30%; }
+.item.medium { --carousel-item-size: 48%; }
+.item.large { --carousel-item-size: 72%; }
+.item.full { --carousel-item-size: 100%; }
 .content[data-orientation="vertical"] .item { flex-basis: auto; }
 .root[data-orientation="vertical"] .content { grid-column: 1; grid-row: 2; }
 

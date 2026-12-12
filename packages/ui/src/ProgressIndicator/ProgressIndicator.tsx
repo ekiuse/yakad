@@ -1,5 +1,22 @@
 import type { CSSProperties, HTMLAttributes } from "react";
+import { cva } from "class-variance-authority";
+import type { ControlSize } from "../variants/scale";
 import styles from "./ProgressIndicator.module.css";
+
+const circularProgressVariants = cva(styles.circular, {
+    variants: {
+        size: {
+            extraSmall: styles.extraSmall,
+            small: styles.small,
+            medium: null,
+            large: styles.large,
+            extraLarge: styles.extraLarge,
+        },
+    },
+    defaultVariants: {
+        size: "medium",
+    },
+});
 
 export interface ProgressBaseProps extends Omit<HTMLAttributes<HTMLDivElement>, "color"> {
     value?: number;
@@ -12,7 +29,7 @@ export interface LinearProgressProps extends ProgressBaseProps {
 }
 
 export interface CircularProgressProps extends ProgressBaseProps {
-    size?: "small" | "medium" | "large";
+    size?: ControlSize;
 }
 
 export interface WavyProgressProps extends ProgressBaseProps {
@@ -74,13 +91,12 @@ export function CircularProgress({
     return (
         <div
             {...props}
-            className={[styles.circular, className].filter(Boolean).join(" ")}
+            className={circularProgressVariants({ size, className })}
             role="progressbar"
             aria-label={label}
             aria-valuemin={0}
             aria-valuemax={safeMax}
             aria-valuenow={value === undefined ? undefined : Number.isFinite(value) ? Math.min(safeMax, Math.max(0, value)) : 0}
-            data-size={size}
             data-indeterminate={progress === undefined ? "true" : undefined}
             data-slot="circular-progress"
         >

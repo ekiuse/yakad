@@ -84,7 +84,10 @@ test("carousel provides scroll snapping, reduced-motion behavior, and accessible
 test("NavigationSuite uses CSS adaptive breakpoints without client-side viewport reads", () => {
     const source = read("src/NavigationSuite/NavigationSuite.tsx");
     assert.doesNotMatch(source, /useEffect|window\.|matchMedia/);
-    assert.match(source, /compact: ReactNode/);
+    assert.match(source, /bar\?: ReactNode/);
+    assert.match(source, /rail\?: ReactNode/);
+    assert.match(source, /drawer\?: ReactNode/);
+    assert.match(source, /compact\?: ReactNode/);
     assert.match(source, /data-has-extra-large/);
     const windowCss = createWindowClassCss();
     for (const width of Object.values(layoutTokens.breakpoint)) {

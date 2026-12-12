@@ -15,7 +15,11 @@ Examples of the intended public API:
 | `article` | `Article` |
 | `header` | `Header` or `AppBar` |
 | `aside` | `Aside` or `NavigationRail` |
-| `nav` | `Nav` or `NavigationBar` |
+| `nav` | `Nav`, or `NavigationSuite` with `NavigationBar`, `NavigationRail`, and `NavigationDrawer` slots |
+| `a` | `Link` |
+| `img` | `Image` |
+| `form` | `Form` |
+| `hr` | `Divider` |
 | document `html` and `body` | `YakadDocument` |
 
 ## Styling contract
@@ -33,7 +37,9 @@ Server-compatible components must not read browser globals during render and mus
 
 Current boundary contract:
 
-- Server-compatible: `Typography`, `Box`, `Container`, `Row`, `Column`, `Stack`, `Inline`, `Flex`, `Grid`, `GridItem`, `Center`, `Spacer`, `AspectRatio`, semantic layout components, `Main`, `PageShell`, and `YakadDocument`.
+- Server-compatible: `Typography`, `Link`, `Image`, `Form`, `Box`, `Container`, `Row`, `Column`, `Stack`, `Inline`, `Flex`, `Grid`, `GridItem`, `Center`, `Spacer`, `AspectRatio`, semantic layout components, `Main`, `PageShell`, and `YakadDocument`.
+- `TextField` is the text-entry component. `Input` remains exported and deprecated. `DataTable` is the table component. The low-level `Table` parts remain exported and deprecated. `Hr` is not part of the public entry; use `Divider`.
+- `NavigationSuite` is the adaptive navigation API. Its slots are `bar`, `rail`, and `drawer`.
 - Client components: `Button`, `ButtonGroup`, `Card`, `Input`, `TextField`, `Checkbox`, `RadioGroup`, `Label`, `Avatar`, `Divider`, `NavigationBar`, `AppBar`, `Footer`, and `NavigationDrawer`. These components either expose browser event props, compose client-only Radix primitives, or use React state/effects.
 - `ThemeProvider` is client-only. `ThemeScript` and `YakadDocument` are server-compatible.
 

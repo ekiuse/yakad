@@ -45,12 +45,14 @@
     color: var(--md-comp-actions-toggle-button-selected-content-color, var(--md-sys-color-on-secondary-container));
 }
 
-.toggleButton[data-variant="filled"] {
+.toggleButton.filled {
     border-color: transparent;
 }
 
-.toggleButton[data-size="small"] { min-block-size: 32px; padding-inline: 12px; font-size: var(--md-sys-typescale-label-medium-size, 12px); }
-.toggleButton[data-size="large"] { min-block-size: 48px; padding-inline: 20px; }
+.toggleButton.extraSmall { min-block-size: 28px; padding-inline: 8px; font-size: var(--md-sys-typescale-label-medium-size, 12px); }
+.toggleButton.small { min-block-size: 32px; padding-inline: 12px; font-size: var(--md-sys-typescale-label-medium-size, 12px); }
+.toggleButton.large { min-block-size: 48px; padding-inline: 20px; }
+.toggleButton.extraLarge { min-block-size: 56px; padding-inline: 24px; }
 .toggleButton:focus-visible { z-index: 1; }
 .toggleButton:disabled {
     border-radius: var(--yakad-shape-morph-expressive-control-disabled, var(--md-sys-shape-corner-full, 999px));
@@ -110,37 +112,37 @@
 .fab:disabled,
 .extendedFab:disabled { opacity: .38; cursor: not-allowed; box-shadow: none; }
 
-.fab[data-variant="primary"],
-.extendedFab[data-variant="primary"] {
+.fab.primary,
+.extendedFab.primary {
     --fab-container-color: var(--md-comp-actions-fab-primary-container-color, var(--md-sys-color-primary-container));
     --fab-content-color: var(--md-comp-actions-fab-primary-content-color, var(--md-sys-color-on-primary-container));
 }
-.fab[data-variant="surface"],
-.extendedFab[data-variant="surface"] {
+.fab.surface,
+.extendedFab.surface {
     --fab-container-color: var(--md-comp-actions-fab-surface-container-color, var(--md-sys-color-surface-container-high));
     --fab-content-color: var(--md-comp-actions-fab-surface-content-color, var(--md-sys-color-primary));
 }
-.fab[data-variant="secondary"],
-.extendedFab[data-variant="secondary"] {
+.fab.secondary,
+.extendedFab.secondary {
     --fab-container-color: var(--md-comp-actions-fab-secondary-container-color, var(--md-sys-color-secondary-container));
     --fab-content-color: var(--md-comp-actions-fab-secondary-content-color, var(--md-sys-color-on-secondary-container));
 }
-.fab[data-variant="tertiary"],
-.extendedFab[data-variant="tertiary"] {
+.fab.tertiary,
+.extendedFab.tertiary {
     --fab-container-color: var(--md-comp-actions-fab-tertiary-container-color, var(--md-sys-color-tertiary-container));
     --fab-content-color: var(--md-comp-actions-fab-tertiary-content-color, var(--md-sys-color-on-tertiary-container));
 }
 
 .fab { inline-size: var(--fab-size, var(--md-comp-actions-fab-medium-size, 56px)); block-size: var(--fab-size, var(--md-comp-actions-fab-medium-size, 56px)); padding: 0; }
-.fab[data-size="small"] { --fab-size: var(--md-comp-actions-fab-small-size, 40px); }
-.fab[data-size="medium"] { --fab-size: var(--md-comp-actions-fab-medium-size, 56px); }
-.fab[data-size="large"] { --fab-size: var(--md-comp-actions-fab-large-size, 96px); }
+.fab.small { --fab-size: var(--md-comp-actions-fab-small-size, 40px); }
+.fab.medium { --fab-size: var(--md-comp-actions-fab-medium-size, 56px); }
+.fab.large { --fab-size: var(--md-comp-actions-fab-large-size, 96px); }
 .fabIcon { display: inline-flex; inline-size: var(--md-comp-actions-fab-icon-size, 24px); block-size: var(--md-comp-actions-fab-icon-size, 24px); align-items: center; justify-content: center; }
 .fabIcon :global(svg) { inline-size: 100%; block-size: 100%; }
-.fab[data-size="large"] .fabIcon { inline-size: 36px; block-size: 36px; }
+.fab.large .fabIcon { inline-size: 36px; block-size: 36px; }
 
 .extendedFab { min-block-size: var(--md-comp-actions-fab-extended-height, 56px); padding-inline: var(--md-comp-actions-fab-extended-padding-inline, 20px); }
-.extendedFab[data-size="large"] { min-block-size: 64px; padding-inline: 24px; }
+.extendedFab.large { min-block-size: 64px; padding-inline: 24px; }
 .extendedFab .fabIcon { inline-size: 24px; block-size: 24px; }
 
 /* Split button */
@@ -180,8 +182,8 @@
     color: var(--md-comp-actions-toolbar-content-color, var(--md-sys-color-on-surface));
 }
 .toolbar[aria-orientation="vertical"] { flex-direction: column; }
-.toolbar[data-variant="floating"] { box-shadow: var(--md-comp-actions-toolbar-elevation, var(--md-sys-elevation-level2)); }
-.toolbar[data-variant="docked"] { inline-size: 100%; justify-content: space-between; border-radius: 0; border-block-start: 1px solid var(--md-sys-color-outline-variant); }
+.toolbar.floating { box-shadow: var(--md-comp-actions-toolbar-elevation, var(--md-sys-elevation-level2)); }
+.toolbar.docked { inline-size: 100%; justify-content: space-between; border-radius: 0; border-block-start: 1px solid var(--md-sys-color-outline-variant); }
 .toolbarGroup { display: inline-flex; align-items: center; gap: var(--yakad-spacing-extra-small, 4px); }
 .toolbar[aria-orientation="vertical"] .toolbarGroup { flex-direction: column; }
 .toolbarButton {
@@ -219,7 +221,7 @@
 }
 
 
-.splitButton[data-variant="tonal"] .splitMenuTrigger { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
-.splitButton[data-variant="elevated"] .splitMenuTrigger { background: var(--md-sys-color-surface-container-low); color: var(--md-sys-color-primary); box-shadow: var(--md-sys-elevation-level1); }
-.splitButton[data-variant="outlined"] .splitMenuTrigger,
-.splitButton[data-variant="text"] .splitMenuTrigger { border: 1px solid var(--md-sys-color-outline); background: var(--md-sys-color-surface); color: var(--md-sys-color-primary); }
+.splitButton.tonal .splitMenuTrigger { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+.splitButton.elevated .splitMenuTrigger { background: var(--md-sys-color-surface-container-low); color: var(--md-sys-color-primary); box-shadow: var(--md-sys-elevation-level1); }
+.splitButton.outlined .splitMenuTrigger,
+.splitButton.text .splitMenuTrigger { border: 1px solid var(--md-sys-color-outline); background: var(--md-sys-color-surface); color: var(--md-sys-color-primary); }

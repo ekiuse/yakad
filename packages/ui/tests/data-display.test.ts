@@ -33,7 +33,8 @@ test("List uses semantic list items and supports interactive, selected, and dens
     assert.match(listSource, /href/);
     assert.match(listSource, /onClick/);
     assert.match(listSource, /selected/);
-    assert.match(listCss, /data-density/);
+    assert.match(listSource, /cva\(/);
+    assert.match(listCss, /\.compact/);
     assert.match(listCss, /--yakad-density-unit/);
     assert.match(listSource, /data-yakad-state/);
     assert.match(read("src/Theme/css/base.css"), /\[data-yakad-state\]:focus-visible/);

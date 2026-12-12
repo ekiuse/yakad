@@ -48,8 +48,9 @@ test("Badge supports dot, numeric, max, zero, tone, and overlap states", () => {
     for (const prop of ["max", "dot", "invisible", "showZero", "overlap", "tone"]) {
         assert.match(source, new RegExp(`${prop}`));
     }
-    assert.match(badgeCss, /data-tone/);
-    assert.match(badgeCss, /data-variant="small"/);
+    assert.match(source, /cva\(/);
+    assert.match(badgeCss, /\.small/);
+    assert.match(badgeCss, /\.primary/);
 });
 
 test("progress indicators expose determinate and indeterminate accessible states", () => {

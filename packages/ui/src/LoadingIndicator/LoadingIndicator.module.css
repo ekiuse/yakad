@@ -7,17 +7,32 @@
     color: var(--md-comp-feedback-loading-indicator-color, var(--md-sys-color-primary));
 }
 
-.root[data-size="small"] {
+.root.extraSmall {
+    inline-size: 16px;
+    block-size: 16px;
+}
+
+.root.small {
     inline-size: 24px;
     block-size: 24px;
 }
 
-.root[data-size="large"] {
+.root.medium {
+    inline-size: var(--md-comp-feedback-loading-indicator-size, 48px);
+    block-size: var(--md-comp-feedback-loading-indicator-size, 48px);
+}
+
+.root.large {
     inline-size: 64px;
     block-size: 64px;
 }
 
-.root[data-variant="contained"] {
+.root.extraLarge {
+    inline-size: 96px;
+    block-size: 96px;
+}
+
+.root.contained {
     border-radius: var(--md-sys-shape-corner-full);
     background: var(--md-comp-feedback-loading-indicator-container-color, var(--md-sys-color-primary-container));
 }
@@ -29,7 +44,7 @@
     animation: yakad-loading-morph calc(var(--yakad-motion-spring-spatial-duration, 400ms) * 4) linear infinite;
 }
 
-.root[data-variant="contained"] .shape {
+.root.contained .shape {
     inline-size: 50%;
     block-size: 50%;
 }
@@ -85,7 +100,7 @@
         color: Highlight;
     }
 
-    .root[data-variant="contained"] {
+    .root.contained {
         background: Canvas;
         border: 1px solid Highlight;
     }

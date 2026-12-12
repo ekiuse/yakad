@@ -9,7 +9,22 @@ import {
     useState,
     type ReactNode,
 } from "react";
+import { cva } from "class-variance-authority";
 import styles from "./Snackbar.module.css";
+
+const snackbarVariants = cva(styles.snackbar, {
+    variants: {
+        variant: {
+            standard: null,
+            success: null,
+            warning: null,
+            error: null,
+        },
+    },
+    defaultVariants: {
+        variant: "standard",
+    },
+});
 
 /**
  * Snackbar stays on the inverse-surface color roles.
@@ -91,8 +106,7 @@ function SnackbarItem({
 
     return (
         <div
-            className={styles.snackbar}
-            data-variant={entry.variant ?? "standard"}
+            className={snackbarVariants({ variant: entry.variant ?? "standard" })}
             data-slot="snackbar"
             role={entry.variant === "error" ? "alert" : "status"}
             onMouseEnter={() => setPaused(true)}
@@ -194,7 +208,7 @@ export function Snackbar({
     onDismiss,
 }: SnackbarProps) {
     return (
-        <div className={styles.snackbar} data-variant={variant} data-slot="snackbar" role={variant === "error" ? "alert" : "status"}>
+        <div className={snackbarVariants({ variant })} data-slot="snackbar" role={variant === "error" ? "alert" : "status"}>
             <SnackbarGlyph variant={variant} />
             <span className={styles.message}>{message}</span>
             {action ? (

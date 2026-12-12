@@ -4,7 +4,26 @@ import {
     type HTMLAttributes,
     type ReactNode,
 } from "react";
+import { cva } from "class-variance-authority";
 import styles from "./List.module.css";
+
+const listVariants = cva(styles.root, {
+    variants: {
+        density: {
+            compact: styles.compact,
+            comfortable: styles.comfortable,
+            spacious: styles.spacious,
+        },
+        dividers: {
+            true: styles.dividers,
+            false: null,
+        },
+    },
+    defaultVariants: {
+        density: "comfortable",
+        dividers: false,
+    },
+});
 
 export interface ListProps extends HTMLAttributes<HTMLElement> {
     ordered?: boolean;
@@ -21,9 +40,7 @@ export const List = forwardRef<HTMLElement, ListProps>(
                 {...props}
                 ref={ref as never}
                 aria-label={label ?? props["aria-label"]}
-                className={[styles.root, className].filter(Boolean).join(" ")}
-                data-dividers={dividers ? "true" : undefined}
-                data-density={density}
+                className={listVariants({ density, dividers, className })}
                 data-slot="list"
             />
         );

@@ -10,7 +10,10 @@ export * from "./Layout";
 export * from "./Theme";
 // Theme & Styling
 export * from "./Divider/Divider";
-export * from "./Hr/Hr";
+export * from "./Link";
+export * from "./Image";
+export * from "./Form";
+export * from "./variants/scale";
 // UI Components
 export * from "./Table/Table";
 export * from "./Button/Button";

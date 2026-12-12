@@ -8,7 +8,30 @@ import {
     type ButtonHTMLAttributes,
     type HTMLAttributes,
 } from "react";
+import { cva } from "class-variance-authority";
+import type { ControlSize } from "../variants/scale";
 import styles from "../ActionControls.module.css";
+
+const toggleButtonVariants = cva(styles.toggleButton, {
+    variants: {
+        variant: {
+            standard: null,
+            outlined: null,
+            filled: styles.filled,
+        },
+        size: {
+            extraSmall: styles.extraSmall,
+            small: styles.small,
+            medium: null,
+            large: styles.large,
+            extraLarge: styles.extraLarge,
+        },
+    },
+    defaultVariants: {
+        variant: "standard",
+        size: "medium",
+    },
+});
 
 type ToggleGroupValue = string | string[] | undefined;
 type ToggleGroupType = "single" | "multiple";
@@ -79,7 +102,7 @@ export interface ToggleButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonE
     defaultPressed?: boolean;
     onPressedChange?: (pressed: boolean) => void;
     variant?: "standard" | "outlined" | "filled";
-    size?: "small" | "medium" | "large";
+    size?: ControlSize;
 }
 
 const ToggleButton = forwardRef<HTMLButtonElement, ToggleButtonProps>(
@@ -146,11 +169,9 @@ const ToggleButton = forwardRef<HTMLButtonElement, ToggleButtonProps>(
                 aria-pressed={isPressed}
                 data-slot="toggle-button"
                 data-yakad-state=""
-                data-variant={variant}
-                data-size={size}
                 data-selected={isPressed ? "true" : "false"}
                 onClick={handleClick}
-                className={[styles.toggleButton, className].filter(Boolean).join(" ")}
+                className={toggleButtonVariants({ variant, size, className })}
             >
                 {children}
             </button>

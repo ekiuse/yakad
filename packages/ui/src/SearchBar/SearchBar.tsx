@@ -6,7 +6,25 @@ import {
     type InputHTMLAttributes,
     type ReactNode,
 } from "react";
+import { cva } from "class-variance-authority";
 import styles from "../FormControls.module.css";
+
+const searchBarVariants = cva(styles.searchBar, {
+    variants: {
+        size: {
+            small: styles.small,
+            medium: null,
+        },
+        variant: {
+            docked: null,
+            fullScreen: styles.fullScreen,
+        },
+    },
+    defaultVariants: {
+        size: "medium",
+        variant: "docked",
+    },
+});
 
 export type SearchBarSize = "small" | "medium";
 export type SearchBarVariant = "docked" | "fullScreen";
@@ -67,11 +85,9 @@ const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(
 
         return (
             <div
-                className={[styles.searchBar, className].filter(Boolean).join(" ")}
+                className={searchBarVariants({ size, variant, className })}
                 data-slot="search-bar"
                 data-yakad-state="group"
-                data-size={size}
-                data-variant={variant}
                 data-invalid={isInvalid ? "true" : undefined}
             >
                 <span className={styles.searchIcon} aria-hidden="true">

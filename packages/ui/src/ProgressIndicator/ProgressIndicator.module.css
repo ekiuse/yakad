@@ -19,8 +19,10 @@
 .indicator { background: var(--md-comp-feedback-progress-active-color, var(--md-sys-color-primary)); }
 .linear[data-indeterminate="true"] .indicator { inline-size: 35%; animation: linear-indeterminate 1.8s var(--md-sys-motion-easing-emphasized, ease-in-out) infinite; }
 .circular { display: inline-flex; inline-size: var(--md-comp-feedback-progress-circular-size, 2.5rem); block-size: var(--md-comp-feedback-progress-circular-size, 2.5rem); }
-.circular[data-size="small"] { inline-size: 1.5rem; block-size: 1.5rem; }
-.circular[data-size="large"] { inline-size: 3.5rem; block-size: 3.5rem; }
+.circular.extraSmall { inline-size: 1rem; block-size: 1rem; }
+.circular.small { inline-size: 1.5rem; block-size: 1.5rem; }
+.circular.large { inline-size: 3.5rem; block-size: 3.5rem; }
+.circular.extraLarge { inline-size: 4.5rem; block-size: 4.5rem; }
 .circular svg { inline-size: 100%; block-size: 100%; transform: rotate(-90deg); overflow: visible; }
 .circularTrack, .circularIndicator { fill: none; stroke-width: var(--md-comp-feedback-progress-circular-stroke, 4px); }
 .circularTrack { stroke: var(--md-comp-feedback-progress-track-color, var(--md-sys-color-secondary-container)); }
