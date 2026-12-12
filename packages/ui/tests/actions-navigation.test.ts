@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
+import { createWindowClassCss } from "../src/Theme/layout/window-media";
+import { layoutTokens } from "../src/Theme/layout/tokens";
 import { actionsTokens } from "../src/Theme/component/Actions/tokens";
 import { flattenTokens } from "../src/Theme/utils/css";
 
@@ -84,9 +86,13 @@ test("NavigationSuite uses CSS adaptive breakpoints without client-side viewport
     assert.doesNotMatch(source, /useEffect|window\.|matchMedia/);
     assert.match(source, /compact: ReactNode/);
     assert.match(source, /data-has-extra-large/);
-    for (const breakpoint of ["600px", "840px", "1200px", "1600px"]) {
-        assert.ok(navigationSuiteCss.includes(`min-width: ${breakpoint}`));
+    const windowCss = createWindowClassCss();
+    for (const width of Object.values(layoutTokens.breakpoint)) {
+        assert.ok(windowCss.includes(`min-width: ${width}`), `window sheet misses ${width}`);
     }
+    assert.match(navigationSuiteCss, /@container yakad-window style\(--yakad-window-medium: 1\)/);
+    assert.match(navigationSuiteCss, /@container yakad-window style\(--yakad-window-extra-large: 1\)/);
+    assert.doesNotMatch(navigationSuiteCss, /min-width: 600px/);
 });
 
 test("navigation components expose label visibility, rail sizes, and FlexibleAppBar", () => {

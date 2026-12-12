@@ -53,6 +53,7 @@ const SplitButton = forwardRef<HTMLElement, SplitButtonProps>(
                     <MenuTrigger asChild>
                         <button
                             type="button"
+                            data-yakad-state=""
                             className={styles.splitMenuTrigger}
                             aria-label={menuLabel}
                             disabled={disabled}

@@ -7,6 +7,7 @@ import {
     findUnemittedStyleReferences,
     readPackageStylesheets,
 } from "./css/verify";
+import { createWindowClassCss } from "./layout/window-media";
 import { themeTokens } from "./theme";
 import { createSpringMotionVariables } from "./motion/spring";
 import { createShapeMorphVariables } from "./shape/morph";
@@ -31,12 +32,18 @@ function addTypographyScaleVariables(
             // `font-family` must use `-family`. `-font` is a complete `font`
             // shorthand (weight, size, line-height, family). Letter-spacing
             // stays on `-tracking` because it is not part of the shorthand.
+            const fontWidth = properties.fontWidth ?? 100;
+            const fontGrade = properties.fontGrade ?? 0;
+
             variables[`${prefix}-family`] = family;
             variables[`${prefix}-font`] = `${properties.fontWeight} ${properties.fontSize}/${properties.lineHeight} ${family}`;
             variables[`${prefix}-size`] = properties.fontSize;
             variables[`${prefix}-line-height`] = properties.lineHeight;
             variables[`${prefix}-weight`] = properties.fontWeight;
             variables[`${prefix}-tracking`] = properties.letterSpacing;
+            variables[`${prefix}-wdth`] = fontWidth;
+            variables[`${prefix}-grad`] = fontGrade;
+            variables[`${prefix}-variation`] = `"wdth" ${fontWidth}, "GRAD" ${fontGrade}`;
         }
     }
 }
@@ -190,6 +197,7 @@ export function writeThemeCss(): string {
     const output = generatedThemePath("theme.css");
     mkdirSync(dirname(output), { recursive: true });
     writeFileSync(output, generateThemeCss());
+    writeFileSync(generatedThemePath("window.css"), createWindowClassCss());
 
     return output;
 }

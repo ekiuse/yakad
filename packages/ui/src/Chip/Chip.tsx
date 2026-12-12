@@ -63,6 +63,7 @@ const Chip = forwardRef<HTMLButtonElement, ChipProps>(
                 disabled={disabled}
                 aria-pressed={isSelectable ? isSelected : undefined}
                 data-slot="chip"
+                data-yakad-state=""
                 data-variant={variant}
                 data-selected={isSelected ? "true" : "false"}
                 onClick={handleClick}
@@ -81,6 +82,7 @@ const Chip = forwardRef<HTMLButtonElement, ChipProps>(
                 {chipButton}
                 <button
                     type="button"
+                    data-yakad-state=""
                     className={styles.chipRemove}
                     aria-label={removeLabel}
                     disabled={disabled}

@@ -38,6 +38,26 @@ test("baseline and emphasized typography expose all 30 styles", () => {
     }
 });
 
+test("typefaces are the shipped Roboto Flex variable stacks", () => {
+    assert.equal(variables["--md-ref-typeface-brand"], '"Roboto Flex", sans-serif');
+    assert.equal(variables["--md-ref-typeface-plain"], '"Roboto Flex Text", sans-serif');
+    assert.notEqual(variables["--md-ref-typeface-brand"], variables["--md-ref-typeface-plain"]);
+});
+
+test("emphasized styles publish the Material variable width and grade", () => {
+    for (const role of roles) {
+        for (const size of sizes) {
+            const emphasized = emphasizedTypographyTokens[role][size];
+            assert.equal(emphasized.fontWidth, 100);
+            assert.equal(emphasized.fontGrade, 0);
+            assert.equal(
+                variables[`--md-sys-typescale-emphasized-${role}-${size}-variation`],
+                '"wdth" 100, "GRAD" 0',
+            );
+        }
+    }
+});
+
 test("emphasized typography weights follow the expressive role hierarchy", () => {
     for (const size of sizes) {
         assert.equal(emphasizedTypographyTokens.display[size].fontWeight, 500);

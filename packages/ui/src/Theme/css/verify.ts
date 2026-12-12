@@ -15,7 +15,7 @@ const GENERATED_PREFIXES = [
     "--yakad-shape-morph-",
 ];
 
-const GENERATED_STYLESHEETS = new Set(["colors.css", "theme.css"]);
+const GENERATED_STYLESHEETS = new Set(["colors.css", "theme.css", "window.css"]);
 
 export interface StylesheetSource {
     path: string;

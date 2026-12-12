@@ -69,6 +69,7 @@ const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(
             <div
                 className={[styles.searchBar, className].filter(Boolean).join(" ")}
                 data-slot="search-bar"
+                data-yakad-state="group"
                 data-size={size}
                 data-variant={variant}
                 data-invalid={isInvalid ? "true" : undefined}
@@ -94,7 +95,7 @@ const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(
                     className={styles.searchInput}
                 />
                 {clearable && hasValue && !disabled && (
-                    <button type="button" className={styles.searchAction} aria-label={clearLabel} onClick={handleClear}>
+                    <button type="button" data-yakad-state="" className={styles.searchAction} aria-label={clearLabel} onClick={handleClear}>
                         <span aria-hidden="true">×</span>
                     </button>
                 )}

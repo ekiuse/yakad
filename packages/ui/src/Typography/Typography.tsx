@@ -131,6 +131,7 @@ function createTypographyTokenStyle(
         fontWeight: `var(${prefix}-weight, ${token.fontWeight})`,
         lineHeight: `var(${prefix}-line-height, ${token.lineHeight})`,
         letterSpacing: `var(${prefix}-tracking, ${token.letterSpacing})`,
+        fontVariationSettings: `var(${prefix}-variation)`,
     };
 }
 

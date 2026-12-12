@@ -51,7 +51,7 @@
     line-height: 1;
     font-weight: var(--md-sys-typescale-label-large-weight, 500);
 }
-.action:focus-visible, .dismiss:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 4px; }
+.action:focus-visible, .dismiss:focus-visible { outline: calc(var(--md-sys-state-focus-indicator-thickness, 3) * 1px) solid var(--md-sys-color-secondary, currentColor); outline-offset: calc(var(--md-sys-state-focus-indicator-outer-offset, 2) * 1px); border-radius: 4px; }
 
 @keyframes snackbar-enter {
     from { opacity: 0; transform: translateY(0.75rem) scale(0.98); }
@@ -60,6 +60,6 @@
 @media (prefers-reduced-motion: reduce) {
     .snackbar { animation: none; }
 }
-@media (min-width: 40rem) {
+@container yakad-window style(--yakad-window-medium: 1) {
     .viewport { inset-inline: auto 1.5rem; inline-size: min(35rem, calc(100vw - 3rem)); align-items: stretch; }
 }

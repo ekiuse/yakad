@@ -87,6 +87,7 @@ export const ListItem = forwardRef<HTMLLIElement, ListItemProps>(
             >
                 {href ? (
                     <a
+                        data-yakad-state=""
                         className={styles.interactive}
                         href={href}
                         aria-current={selected ? "page" : undefined}
@@ -97,7 +98,7 @@ export const ListItem = forwardRef<HTMLLIElement, ListItemProps>(
                         {content}
                     </a>
                 ) : onClick ? (
-                    <button className={styles.interactive} type="button" onClick={onClick} disabled={disabled} aria-pressed={selected}>
+                    <button data-yakad-state="" className={styles.interactive} type="button" onClick={onClick} disabled={disabled} aria-pressed={selected}>
                         {content}
                     </button>
                 ) : (

@@ -12,25 +12,25 @@
 .large,
 .extraLarge { display: none; }
 
-@media (min-width: 600px) {
+@container yakad-window style(--yakad-window-medium: 1) {
     .root[data-has-medium="true"] .compact { display: none; }
     .root[data-has-medium="true"] .medium { display: block; }
 }
 
-@media (min-width: 840px) {
+@container yakad-window style(--yakad-window-expanded: 1) {
     .root[data-has-expanded="true"] .compact,
     .root[data-has-expanded="true"] .medium { display: none; }
     .root[data-has-expanded="true"] .expanded { display: block; }
 }
 
-@media (min-width: 1200px) {
+@container yakad-window style(--yakad-window-large: 1) {
     .root[data-has-large="true"] .compact,
     .root[data-has-large="true"] .medium,
     .root[data-has-large="true"] .expanded { display: none; }
     .root[data-has-large="true"] .large { display: block; }
 }
 
-@media (min-width: 1600px) {
+@container yakad-window style(--yakad-window-extra-large: 1) {
     .root[data-has-extra-large="true"] .compact,
     .root[data-has-extra-large="true"] .medium,
     .root[data-has-extra-large="true"] .expanded,

@@ -97,6 +97,7 @@ const ToolbarButton = forwardRef<HTMLButtonElement, ToolbarButtonProps>(
                 ref={ref}
                 type={type}
                 data-toolbar-item=""
+                data-yakad-state=""
                 data-icon-only={iconOnly ? "true" : "false"}
                 className={[styles.toolbarButton, className].filter(Boolean).join(" ")}
             />

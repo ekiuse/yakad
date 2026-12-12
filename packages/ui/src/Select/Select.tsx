@@ -24,6 +24,7 @@ const SelectTrigger = forwardRef<
             {...props}
             ref={ref}
             data-slot="select-trigger"
+            data-yakad-state=""
             className={[styles.selectTrigger, className].filter(Boolean).join(" ")}
         >
             {children}
@@ -76,6 +77,7 @@ const SelectItem = forwardRef<
             {...props}
             ref={ref}
             data-slot="select-item"
+            data-yakad-state=""
             className={[styles.selectItem, className].filter(Boolean).join(" ")}
         >
             <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>

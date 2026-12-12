@@ -60,7 +60,7 @@ test("Card supports responsive content padding and keyboard interaction", () => 
     assert.match(cardSource, /event\.currentTarget\.click\(\)/);
     assert.match(cardSource, /role=\{role \?\? \(interactive \? "button"/);
     assert.match(cardCss, /--yakad-card-content-padding-compact/);
-    assert.match(cardCss, /@media \(min-width: 1600px\)/);
+    assert.match(cardCss, /@container yakad-window style\(--yakad-window-extra-large: 1\)/);
 });
 
 test("Card exposes composable header, title, description, content, and actions", () => {

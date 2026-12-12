@@ -12,7 +12,9 @@ test("YakadDocument renders a complete server document with language and directi
     );
 
     assert.match(html, /^<html lang="fa" dir="rtl"/);
-    assert.match(html, /<head><\/head>/);
+    assert.match(html, /rel="preload"/);
+    assert.match(html, /as="font"/);
+    assert.match(html, /dist\/Theme\/fonts\/roboto-flex-latin\.woff2/);
     assert.match(html, /<body><main>محتوای صفحه<\/main><\/body><\/html>$/);
 });
 

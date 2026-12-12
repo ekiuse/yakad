@@ -145,6 +145,7 @@ const ToggleButton = forwardRef<HTMLButtonElement, ToggleButtonProps>(
                 disabled={isDisabled}
                 aria-pressed={isPressed}
                 data-slot="toggle-button"
+                data-yakad-state=""
                 data-variant={variant}
                 data-size={size}
                 data-selected={isPressed ? "true" : "false"}

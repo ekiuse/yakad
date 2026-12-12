@@ -329,3 +329,9 @@
         transition: none;
     }
 }
+
+@media (forced-colors: active) {
+    .root:focus-visible {
+        outline: calc(var(--md-sys-state-focus-indicator-thickness, 3) * 1px) solid Highlight;
+    }
+}

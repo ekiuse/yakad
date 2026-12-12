@@ -20,6 +20,10 @@ noted below.
 ## Typography
 
 - The 15 baseline Material type styles and 15 emphasized companion styles remain available.
+- `@yakad/ui` ships Roboto Flex and preloads the Latin file from `YakadDocument`.
+  `--md-ref-typeface-brand` is `Roboto Flex` and `--md-ref-typeface-plain` is `Roboto Flex Text`.
+  Both stacks use that variable font, so `wdth`, `GRAD`, and `opsz` can render.
+- Emphasized styles set the Material variable axes `wdth` 100 and `GRAD` 0, in addition to weight.
 - `Typography` can opt into variable-font width (`wdth`), grade (`GRAD`), and optical-size
   (`opsz`) axes through its `fontAxes` prop.
 - Variable-font axes are opt-in hints. A font must expose the requested axis; unsupported axes
@@ -81,14 +85,18 @@ Example:
 - `densityTokens` provides YAKAD presets (`compact`, `comfortable`, `spacious`) and a bounded
   numeric scale from -3 to 3. The four-pixel density unit is an implementation extension, not a
   claim that Material 3 defines one global density scale.
-- Component phases may opt into density by using the shared variables; density does not change
-  component dimensions until a component's own token contract explicitly consumes it.
+- `List` consumes `--yakad-density-presets-*` and `--yakad-density-unit`. Other components
+  stay at their own size until their token contract reads the same variables.
 
 ## Adaptive window classes
 
 `getWindowWidthSizeClass` and `getWindowHeightSizeClass` classify the available application
 window, not the physical device. Width and height are classified independently. The helpers are
 pure functions and do not read browser globals.
+
+The theme generator writes one media-query sheet from `layoutTokens.breakpoint`. Layout
+components read `--yakad-window-*` with container style queries, so a breakpoint token change
+moves every window class together.
 
 ## Generated token variables
 
