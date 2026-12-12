@@ -4,13 +4,14 @@ import styles from "./LoadingIndicator.module.css";
 export interface LoadingIndicatorProps extends HTMLAttributes<HTMLSpanElement> {
     label?: string;
     size?: "small" | "medium" | "large";
-    variant?: "circular" | "dots";
+    /** Contained draws the morphing shape inside a primary-container track. */
+    variant?: "contained" | "uncontained";
 }
 
 export function LoadingIndicator({
     label = "Loading",
     size = "medium",
-    variant = "circular",
+    variant = "uncontained",
     className,
     ...props
 }: LoadingIndicatorProps) {
@@ -24,15 +25,7 @@ export function LoadingIndicator({
             aria-label={label}
             data-slot="loading-indicator"
         >
-            {variant === "dots" ? (
-                <span className={styles.dots} aria-hidden="true">
-                    <span /><span /><span />
-                </span>
-            ) : (
-                <svg className={styles.spinner} viewBox="0 0 40 40" aria-hidden="true">
-                    <circle cx="20" cy="20" r="16" />
-                </svg>
-            )}
+            <span className={styles.shape} aria-hidden="true" />
         </span>
     );
 }

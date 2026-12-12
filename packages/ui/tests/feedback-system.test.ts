@@ -33,7 +33,11 @@ test("Snackbar provider is client-bound and exposes queue, dismiss, and action b
     assert.match(snackbar, /enqueueSnackbar/);
     assert.match(snackbar, /dismissSnackbar/);
     assert.match(snackbar, /clearSnackbars/);
-    assert.match(snackbar, /maxVisible/);
+    assert.match(snackbar, /maxVisible = 1/);
+    assert.match(snackbar, /SnackbarGlyph/);
+    assert.doesNotMatch(snackbarCss, /data-variant="success"/);
+    assert.doesNotMatch(snackbarCss, /font-weight:\s*600/);
+    assert.match(snackbarCss, /--md-sys-typescale-label-large-font/);
     assert.match(snackbar, /onAction/);
     assert.match(snackbar, /onMouseEnter/);
     assert.match(snackbarCss, /prefers-reduced-motion/);
@@ -63,6 +67,10 @@ test("loading indicator has status semantics and reduced-motion support", () => 
     const source = read("src/LoadingIndicator/LoadingIndicator.tsx");
     assert.match(source, /role="status"/);
     assert.match(source, /aria-label/);
+    assert.match(source, /contained/);
+    assert.match(source, /uncontained/);
+    assert.match(loadingCss, /yakad-loading-morph/);
+    assert.doesNotMatch(loadingCss, /yakad-spinner/);
     assert.match(loadingCss, /prefers-reduced-motion/);
 });
 

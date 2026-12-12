@@ -44,9 +44,9 @@ Example:
 
 - The Material corner scale remains available through `shapeTokens` and generated
   `--md-sys-shape-corner-*` variables.
-- `shapeMorphTokens` adds optional YAKAD presets for control, container, and navigation state
-  changes. These are reusable starting points, not normative shape assignments for every
-  Material component.
+- `shapeMorphTokens` defines control, container, and navigation state changes. Toggle
+  buttons and floating action buttons use the control preset, interactive cards use the
+  container preset, and the navigation-bar indicator uses the navigation preset.
 - `resolveShapeMorph(preset, state)` returns the generated CSS custom property for a state.
 
 ## Motion
@@ -59,10 +59,13 @@ Example:
 - `simulateSpring` is a deterministic, browser-independent spring simulator. It returns
   normalized keyframe offsets and values that can be consumed by Web Animations or another
   client-side animation runtime.
-- CSS duration/easing tokens remain available as a fallback for transitions that do not use a
-  physics spring.
-- Global CSS honors `prefers-reduced-motion`; components must still avoid non-essential motion
-  when the user requests reduced motion.
+- The theme generator samples those springs into CSS `linear()` timing functions.
+  `--md-sys-motion-easing-emphasized` is the expressive effects spring, so it is not a copy
+  of standard easing. Press, expand, and container shape changes use
+  `--yakad-motion-spring-spatial-duration` and `--yakad-motion-spring-spatial-easing`.
+- CSS duration tokens remain available for color and opacity transitions.
+- Global CSS honors `prefers-reduced-motion` by collapsing animation and transition duration
+  before any spring curve runs.
 
 ## Elevation
 

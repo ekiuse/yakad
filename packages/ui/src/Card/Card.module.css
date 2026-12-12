@@ -11,7 +11,8 @@
     transition:
         box-shadow var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard),
         background-color var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard),
-        border-color var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
+        border-color var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard),
+        border-radius var(--yakad-motion-spring-spatial-duration) var(--yakad-motion-spring-spatial-easing);
 }
 
 .root::before,
@@ -234,6 +235,11 @@
 .interactive {
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
+    border-radius: var(--yakad-shape-morph-expressive-container-rest);
+}
+
+.root[data-expanded="true"] {
+    border-radius: var(--yakad-shape-morph-expressive-container-expanded);
 }
 
 .interactive.disabled {
@@ -242,6 +248,7 @@
 
 .interactive:hover:not(.disabled):not(.dragged) {
     box-shadow: var(--card-hover-container-elevation);
+    border-radius: var(--yakad-shape-morph-expressive-container-hover);
 }
 
 .interactive:hover:not(.disabled):not(.dragged)::after {
@@ -251,6 +258,7 @@
 
 .interactive:active:not(.disabled):not(.dragged) {
     box-shadow: var(--card-pressed-container-elevation);
+    border-radius: var(--yakad-shape-morph-expressive-container-selected);
 }
 
 .interactive:active:not(.disabled):not(.dragged)::after {

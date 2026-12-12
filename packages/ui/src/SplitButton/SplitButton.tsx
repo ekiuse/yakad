@@ -10,7 +10,7 @@ export interface SplitButtonProps {
     menuItems: ReactNode;
     menuLabel: string;
     onAction?: () => void;
-    variant?: "filled" | "tonal" | "elevated" | "outlined" | "text";
+    variant?: "filled" | "filledTonal" | "tonal" | "elevated" | "outlined" | "text";
     size?: "small" | "medium" | "large";
     disabled?: boolean;
     open?: boolean;

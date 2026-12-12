@@ -27,7 +27,7 @@
 .circularIndicator {
     stroke: var(--md-comp-feedback-progress-active-color, var(--md-sys-color-primary));
     stroke-linecap: round;
-    transition: stroke-dashoffset var(--md-sys-motion-duration-medium2, 250ms) ease;
+    transition: stroke-dashoffset var(--md-sys-motion-duration-medium2, 250ms) var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
 }
 .circular[data-indeterminate="true"] .circularIndicator {
     stroke-dasharray: 70 113;

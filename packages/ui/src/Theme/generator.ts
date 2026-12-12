@@ -8,6 +8,7 @@ import {
     readPackageStylesheets,
 } from "./css/verify";
 import { themeTokens } from "./theme";
+import { createSpringMotionVariables } from "./motion/spring";
 import { createShapeMorphVariables } from "./shape/morph";
 import { createCssRule, flattenTokens, type CssVariables } from "./utils/css";
 import {
@@ -83,6 +84,7 @@ export function createThemeVariables(): CssVariables {
         ...flattenTokens(themeTokens.motion, "--yakad-motion"),
         ...flattenTokens(themeTokens.motionSchemes, "--yakad-motion-scheme"),
         ...flattenTokens(themeTokens.motionSystem, "--md-sys-motion"),
+        ...createSpringMotionVariables(),
         ...flattenTokens(themeTokens.motionSpring, "--yakad-motion-spring"),
         ...flattenTokens(themeTokens.state, "--md-sys-state"),
         ...flattenTokens(themeTokens.layout.spacing, "--yakad-spacing"),

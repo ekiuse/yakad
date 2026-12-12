@@ -2,36 +2,91 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    inline-size: var(--md-comp-feedback-loading-indicator-size, 3rem);
-    block-size: var(--md-comp-feedback-loading-indicator-size, 3rem);
+    inline-size: var(--md-comp-feedback-loading-indicator-size, 48px);
+    block-size: var(--md-comp-feedback-loading-indicator-size, 48px);
     color: var(--md-comp-feedback-loading-indicator-color, var(--md-sys-color-primary));
 }
-.root[data-size="small"] { inline-size: 1.5rem; block-size: 1.5rem; }
-.root[data-size="large"] { inline-size: 4rem; block-size: 4rem; }
-.spinner { inline-size: 100%; block-size: 100%; animation: yakad-spinner 1.4s linear infinite; }
-.spinner circle {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: var(--md-comp-feedback-loading-indicator-stroke, 4px);
-    stroke-linecap: round;
-    stroke-dasharray: 76 100;
-    transform-origin: center;
-    animation: yakad-spinner-dash 1.4s ease-in-out infinite;
+
+.root[data-size="small"] {
+    inline-size: 24px;
+    block-size: 24px;
 }
-.dots { display: flex; align-items: center; gap: 0.25rem; }
-.dots span {
-    inline-size: 0.35em;
-    block-size: 0.35em;
-    border-radius: 50%;
+
+.root[data-size="large"] {
+    inline-size: 64px;
+    block-size: 64px;
+}
+
+.root[data-variant="contained"] {
+    border-radius: var(--md-sys-shape-corner-full);
+    background: var(--md-comp-feedback-loading-indicator-container-color, var(--md-sys-color-primary-container));
+}
+
+.shape {
+    inline-size: 100%;
+    block-size: 100%;
     background: currentColor;
-    animation: yakad-dot 900ms ease-in-out infinite alternate;
+    animation: yakad-loading-morph calc(var(--yakad-motion-spring-spatial-duration, 400ms) * 4) linear infinite;
 }
-.dots span:nth-child(2) { animation-delay: 150ms; }
-.dots span:nth-child(3) { animation-delay: 300ms; }
-@keyframes yakad-spinner { to { transform: rotate(360deg); } }
-@keyframes yakad-spinner-dash { 0% { stroke-dasharray: 1 100; stroke-dashoffset: 0; } 50% { stroke-dasharray: 76 100; stroke-dashoffset: -20; } 100% { stroke-dasharray: 1 100; stroke-dashoffset: -100; } }
-@keyframes yakad-dot { to { transform: translateY(-0.3em); opacity: 0.45; } }
+
+.root[data-variant="contained"] .shape {
+    inline-size: 50%;
+    block-size: 50%;
+}
+
+@keyframes yakad-loading-morph {
+    0% {
+        border-radius: var(--md-sys-shape-corner-full);
+        transform: rotate(0deg);
+    }
+
+    25% {
+        border-radius:
+            var(--md-sys-shape-corner-extra-large)
+            var(--md-sys-shape-corner-small)
+            var(--md-sys-shape-corner-large)
+            var(--md-sys-shape-corner-medium);
+        transform: rotate(90deg);
+    }
+
+    50% {
+        border-radius:
+            var(--md-sys-shape-corner-medium)
+            var(--md-sys-shape-corner-extra-large)
+            var(--md-sys-shape-corner-small)
+            var(--md-sys-shape-corner-large);
+        transform: rotate(180deg);
+    }
+
+    75% {
+        border-radius:
+            var(--md-sys-shape-corner-small)
+            var(--md-sys-shape-corner-large)
+            var(--md-sys-shape-corner-extra-large)
+            var(--md-sys-shape-corner-medium);
+        transform: rotate(270deg);
+    }
+
+    100% {
+        border-radius: var(--md-sys-shape-corner-full);
+        transform: rotate(360deg);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
-    .spinner, .spinner circle, .dots span { animation-duration: 3s; }
+    .shape {
+        animation: none;
+        border-radius: var(--md-sys-shape-corner-extra-large);
+    }
 }
-@media (forced-colors: active) { .root { color: Highlight; } }
+
+@media (forced-colors: active) {
+    .root {
+        color: Highlight;
+    }
+
+    .root[data-variant="contained"] {
+        background: Canvas;
+        border: 1px solid Highlight;
+    }
+}

@@ -21,13 +21,13 @@
     gap: var(--yakad-spacing-small, 8px);
     padding-inline: var(--md-comp-actions-toggle-button-horizontal-padding, 16px);
     border: 1px solid var(--md-comp-actions-toggle-button-outline-color, var(--md-sys-color-outline));
-    border-radius: var(--md-comp-actions-toggle-button-shape, 999px);
+    border-radius: var(--yakad-shape-morph-expressive-control-rest, var(--md-comp-actions-toggle-button-shape, 999px));
     background: var(--md-comp-actions-toggle-button-container-color, var(--md-sys-color-surface-container-low));
     color: var(--md-comp-actions-toggle-button-content-color, var(--md-sys-color-on-surface));
     font: var(--md-sys-typescale-label-large-font); letter-spacing: var(--md-sys-typescale-label-large-tracking);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
-    transition: background-color var(--md-sys-motion-duration-short3, 150ms) var(--md-sys-motion-easing-standard, ease), border-radius var(--md-sys-motion-duration-medium1, 250ms) var(--md-sys-motion-easing-emphasized, ease);
+    transition: background-color var(--md-sys-motion-duration-short3, 150ms) var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)), border-radius var(--yakad-motion-spring-spatial-duration, 500ms) var(--yakad-motion-spring-spatial-easing, var(--md-sys-motion-easing-emphasized));
 }
 
 .toggleButton:hover:not(:disabled) {
@@ -53,7 +53,11 @@
 .toggleButton[data-size="small"] { min-block-size: 32px; padding-inline: 12px; font-size: var(--md-sys-typescale-label-medium-size, 12px); }
 .toggleButton[data-size="large"] { min-block-size: 48px; padding-inline: 20px; }
 .toggleButton:focus-visible { outline: 2px solid var(--md-sys-color-secondary); outline-offset: 2px; z-index: 1; }
-.toggleButton:disabled { opacity: .38; cursor: not-allowed; }
+.toggleButton:disabled {
+    border-radius: var(--yakad-shape-morph-expressive-control-disabled, var(--md-sys-shape-corner-full, 999px));
+    opacity: .38;
+    cursor: not-allowed;
+}
 
 /* Floating action buttons */
 .fab,
@@ -73,7 +77,7 @@
     font: var(--md-sys-typescale-label-large-font); letter-spacing: var(--md-sys-typescale-label-large-tracking);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
-    transition: box-shadow var(--md-sys-motion-duration-short3, 150ms) var(--md-sys-motion-easing-standard, ease), border-radius var(--md-sys-motion-duration-medium1, 250ms) var(--md-sys-motion-easing-emphasized, ease), transform var(--md-sys-motion-duration-short3, 150ms) var(--md-sys-motion-easing-standard, ease);
+    transition: box-shadow var(--md-sys-motion-duration-short3, 150ms) var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)), border-radius var(--yakad-motion-spring-spatial-duration, 500ms) var(--yakad-motion-spring-spatial-easing, var(--md-sys-motion-easing-emphasized)), transform var(--yakad-motion-spring-spatial-duration, 500ms) var(--yakad-motion-spring-spatial-easing, var(--md-sys-motion-easing-emphasized));
 }
 
 .fab::before,
@@ -86,7 +90,7 @@
     content: "";
     opacity: 0;
     pointer-events: none;
-    transition: opacity var(--md-sys-motion-duration-short3, 150ms) ease;
+    transition: opacity var(--md-sys-motion-duration-short3, 150ms) var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
 }
 
 .fab:hover:not(:disabled),

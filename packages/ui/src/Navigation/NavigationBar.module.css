@@ -81,8 +81,11 @@
     display: block;
     transform: translate(-50%, -50%);
     background-color: transparent;
-    border-radius: var(--md-comp-navigation-bar-common-item-active-indicator-shape);
+    border-radius: var(--yakad-shape-morph-expressive-navigation-rest);
     pointer-events: none;
+    transition:
+        border-radius var(--yakad-motion-spring-spatial-duration) var(--yakad-motion-spring-spatial-easing),
+        background-color var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
 }
 
 .horizontal .activeIndicator {
@@ -95,8 +98,17 @@
     height: var(--md-comp-navigation-bar-vertical-active-indicator-height);
 }
 
+.item:hover .activeIndicator {
+    border-radius: var(--yakad-shape-morph-expressive-navigation-hover);
+}
+
 .item[data-active="true"] .activeIndicator {
+    border-radius: var(--yakad-shape-morph-expressive-navigation-selected);
     background-color: var(--md-comp-navigation-bar-common-item-active-indicator-color);
+}
+
+.item[data-active="true"]:hover .activeIndicator {
+    border-radius: var(--yakad-shape-morph-expressive-navigation-active);
 }
 
 .stateLayer {

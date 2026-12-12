@@ -58,10 +58,12 @@ test("motion CSS duration tokens are valid and emitted", () => {
 
 test("motion easing tokens are valid CSS timing functions and emitted", () => {
     for (const [name, value] of Object.entries(motionEasingTokens)) {
-        assert.ok(value === "linear" || /^cubic-bezier\([^)]+\)$/.test(value));
+        assert.match(value, /^(?:linear|linear\([^)]+\)|cubic-bezier\([^)]+\))$/);
         const kebabName = name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
         assert.equal(variables[`--md-sys-motion-easing-${kebabName}`], value);
     }
+    assert.notEqual(motionEasingTokens.emphasized, motionEasingTokens.standard);
+    assert.match(motionEasingTokens.emphasized, /^linear\(/);
 });
 
 test("spacing extension preserves existing values and exposes CSS variables", () => {

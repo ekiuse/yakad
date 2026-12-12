@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { buttonVariantTokens } from "../src/Theme/component/Button/tokens";
 
 const read = (path: string) => readFileSync(path, "utf8");
 
@@ -13,7 +14,7 @@ const buttonGroupCss = read("src/ButtonGroup/ButtonGroup.module.css");
 const packageIndex = read("src/index.ts");
 
  test("Button exposes the five Material variants, five sizes, and icon-only composition", () => {
-    for (const value of ["filled", "tonal", "elevated", "outlined", "text"]) {
+    for (const value of ["filled", "filledTonal", "tonal", "elevated", "outlined", "text"]) {
         assert.ok(buttonSource.includes(`${value}: styles.`));
     }
     for (const value of ["extraSmall", "small", "medium", "large", "extraLarge"]) {
@@ -22,6 +23,24 @@ const packageIndex = read("src/index.ts");
     assert.match(buttonSource, /const IconButton = forwardRef/);
     assert.match(buttonSource, /"aria-label": string/);
     assert.match(buttonCss, /\.iconOnly\s*\{/);
+});
+
+test("Button color roles, disabled opacity, and elevation follow the Material spec", () => {
+    for (const variant of ["filled", "filledTonal", "elevated"] as const) {
+        assert.equal(buttonVariantTokens[variant].disabledContainerOpacity, 0.12);
+        assert.equal(buttonVariantTokens[variant].disabledContentColor, "var(--md-sys-color-on-surface)");
+    }
+    assert.equal(buttonVariantTokens.filled.elevation.hover, "level0");
+    assert.equal(buttonVariantTokens.filledTonal.elevation.hover, "level0");
+    assert.equal(buttonVariantTokens.elevated.elevation.hover, "level2");
+    assert.equal(buttonVariantTokens.outlined.contentColor, "var(--md-sys-color-primary)");
+    assert.equal(buttonVariantTokens.outlined.outlineColor, "var(--md-sys-color-outline)");
+    assert.equal(buttonVariantTokens.outlined.disabledOutlineColor, "var(--md-sys-color-on-surface)");
+    assert.equal(buttonVariantTokens.outlined.disabledOutlineOpacity, 0.12);
+    assert.equal(buttonVariantTokens.text.contentColor, "var(--md-sys-color-primary)");
+    assert.equal(buttonVariantTokens.text.disabledContentColor, "var(--md-sys-color-on-surface)");
+    assert.match(buttonCss, /--yakad-motion-spring-spatial-duration/);
+    assert.match(buttonCss, /--yakad-motion-spring-spatial-easing/);
 });
 
 test("Button styles include hover, focus, pressed, disabled, and reduced-motion states", () => {

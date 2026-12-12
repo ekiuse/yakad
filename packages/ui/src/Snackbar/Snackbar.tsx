@@ -11,6 +11,11 @@ import {
 } from "react";
 import styles from "./Snackbar.module.css";
 
+/**
+ * Snackbar stays on the inverse-surface color roles.
+ * `success` and `warning` only choose an icon. They do not introduce color
+ * roles and are deprecated in favor of putting the outcome in `message`.
+ */
 export type SnackbarVariant = "standard" | "success" | "warning" | "error";
 
 export interface SnackbarAction {
@@ -37,6 +42,34 @@ interface SnackbarContextValue {
 
 const SnackbarContext = createContext<SnackbarContextValue | null>(null);
 let snackbarSequence = 0;
+
+function SnackbarGlyph({ variant }: { variant: SnackbarVariant }) {
+    if (variant === "standard") return null;
+
+    return (
+        <span className={styles.icon} aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+                {variant === "success" ? (
+                    <path d="M6 12.5 10 16.5 18 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                ) : null}
+                {variant === "warning" ? (
+                    <>
+                        <path d="M12 4.5 21 20H3L12 4.5Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+                        <path d="M12 10v4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                        <path d="M12 17.5v.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                    </>
+                ) : null}
+                {variant === "error" ? (
+                    <>
+                        <circle cx="12" cy="12" r="8" stroke="currentColor" strokeWidth="2" />
+                        <path d="M12 8v5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                        <path d="M12 16.5v.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                    </>
+                ) : null}
+            </svg>
+        </span>
+    );
+}
 
 function SnackbarItem({
     entry,
@@ -67,6 +100,7 @@ function SnackbarItem({
             onFocus={() => setPaused(true)}
             onBlur={() => setPaused(false)}
         >
+            <SnackbarGlyph variant={entry.variant ?? "standard"} />
             <span className={styles.message}>{entry.message}</span>
             {entry.action ? (
                 <button
@@ -100,7 +134,7 @@ export interface SnackbarProviderProps {
 
 export function SnackbarProvider({
     children,
-    maxVisible = 3,
+    maxVisible = 1,
     defaultDuration = 5000,
 }: SnackbarProviderProps) {
     const [entries, setEntries] = useState<SnackbarEntry[]>([]);
@@ -161,6 +195,7 @@ export function Snackbar({
 }: SnackbarProps) {
     return (
         <div className={styles.snackbar} data-variant={variant} data-slot="snackbar" role={variant === "error" ? "alert" : "status"}>
+            <SnackbarGlyph variant={variant} />
             <span className={styles.message}>{message}</span>
             {action ? (
                 <button className={styles.action} type="button" onClick={action.onAction}>
