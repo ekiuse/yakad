@@ -4,12 +4,14 @@ The default remains `#6750A4`, Expressive, standard contrast, Material Color Uti
 
 ```tsx
 import "@yakad/ui/styles.css";
-import { ThemeProvider } from "@yakad/ui";
+import { ThemeProvider } from "@yakad/ui/client";
 
 <ThemeProvider defaultTheme="system" seedColor="#006B5F" colorScheme="vibrant" contrastLevel={0.5}>
   <App />
 </ThemeProvider>
 ```
+
+`useTheme().resolvedTheme` reports `"light"` while `theme` is `system` until `ready` is true, because the provider does not read the system preference during render. An explicit `light` or `dark` preference is already that value. Do not branch markup on `resolvedTheme` before `ready`.
 
 Color props are controlled by the parent. Changing them re-generates the active light/dark scheme. Only theme mode is persisted by the provider. Use app state/storage for color preferences. One provider per document; nested color scopes are not supported.
 

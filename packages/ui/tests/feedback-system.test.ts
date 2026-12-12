@@ -5,7 +5,8 @@ import { feedbackTokens } from "../src/Theme/component/Feedback/tokens";
 import { flattenTokens } from "../src/Theme/utils/css";
 
 const read = (path: string) => readFileSync(path, "utf8");
-const rootExports = read("src/index.ts");
+const serverExports = read("src/index.ts");
+const clientExports = read("src/client.ts");
 const packageJson = JSON.parse(read("package.json")) as { scripts: Record<string, string> };
 const snackbar = read("src/Snackbar/Snackbar.tsx");
 const snackbarCss = read("src/Snackbar/Snackbar.module.css");
@@ -24,7 +25,8 @@ test("feedback components expose package entry points and root exports", () => {
         ["LoadingIndicator", "src/LoadingIndicator/index.ts"],
     ]) {
         assert.ok(existsSync(entry), `${name} entry point must exist`);
-        assert.ok(rootExports.includes(`export * from "./${name}";`), `${name} must be exported`);
+        const surface = name === "Snackbar" ? clientExports : serverExports;
+        assert.ok(surface.includes(`export * from "./${name}";`), `${name} must be exported`);
     }
 });
 

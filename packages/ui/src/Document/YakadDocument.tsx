@@ -26,8 +26,10 @@ export interface YakadDocumentProps extends Omit<
 }
 
 /**
- * Server-compatible document root for frameworks that require html/body
- * elements to be returned by the root layout (including Next.js App Router).
+ * Server-compatible document root for shells that render their own html document,
+ * such as a static host or a PWA shell. It owns `<html>`, `<head>`, and `<body>`.
+ * Next.js App Router layouts should keep those elements in the layout file and
+ * render `YakadThemeHead` instead, so the Metadata API keeps `<title>` and `<meta>`.
  * Import the YAKAD stylesheet once in the application entry point separately.
  */
 export function YakadDocument({

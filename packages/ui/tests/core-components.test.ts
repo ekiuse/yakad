@@ -11,7 +11,7 @@ const cardSource = read("src/Card/Card.tsx");
 const cardCss = read("src/Card/Card.module.css");
 const buttonGroupSource = read("src/ButtonGroup/ButtonGroup.tsx");
 const buttonGroupCss = read("src/ButtonGroup/ButtonGroup.module.css");
-const packageIndex = read("src/index.ts");
+const packageIndex = read("src/client.ts");
 
  test("Button exposes the five Material variants, five sizes, and icon-only composition", () => {
     for (const value of ["filled", "filledTonal", "tonal", "elevated", "outlined", "text"]) {

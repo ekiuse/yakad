@@ -18,7 +18,7 @@ does not add success, warning, or error color roles. `error` sets `role="alert"`
 color, and the outcome should live in the message instead.
 
 ```tsx
-import { SnackbarProvider, useSnackbar, Button } from "@yakad/ui";
+import { SnackbarProvider, useSnackbar, Button } from "@yakad/ui/client";
 
 function SaveButton() {
     const { enqueueSnackbar } = useSnackbar();

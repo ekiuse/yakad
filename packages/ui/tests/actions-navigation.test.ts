@@ -7,7 +7,7 @@ import { actionsTokens } from "../src/Theme/component/Actions/tokens";
 import { flattenTokens } from "../src/Theme/utils/css";
 
 const read = (path: string) => readFileSync(path, "utf8");
-const rootExports = read("src/index.ts");
+const rootExports = read("src/client.ts");
 const layoutExports = read("src/Layout/index.ts");
 const packageJson = JSON.parse(read("package.json")) as { scripts: Record<string, string> };
 const actionCss = read("src/ActionControls.module.css");
@@ -37,11 +37,12 @@ test("Phase 6 action and navigation components have public entry points", () => 
         }
     }
     for (const name of ["ToggleButton", "FloatingActionButton", "SplitButton", "Toolbar", "Carousel"]) {
-        assert.ok(rootExports.includes(`export * from "./${name}";`), `${name} must be exported from the package root`);
+        assert.ok(rootExports.includes(`export * from "./${name}";`), `${name} must be exported from @yakad/ui/client`);
     }
     assert.ok(rootExports.includes('export * from "./FloatingActionButton";'));
+    assert.ok(rootExports.includes('export * from "./Layout/AppBar";'));
     assert.ok(layoutExports.includes('export * from "../NavigationSuite";'));
-    assert.ok(layoutExports.includes('export * from "./AppBar";'));
+    assert.doesNotMatch(layoutExports, /export \* from "\.\/AppBar"/);
 });
 
 test("expressive actions and navigation tokens are connected to the public theme generator", () => {

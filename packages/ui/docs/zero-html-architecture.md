@@ -20,7 +20,8 @@ Examples of the intended public API:
 | `img` | `Image` |
 | `form` | `Form` |
 | `hr` | `Divider` |
-| document `html` and `body` | `YakadDocument` |
+| document `html` and `body` outside Next.js App Router | `YakadDocument` |
+| App Router pre-paint theme script | `YakadThemeHead` inside the layout's `body` |
 
 ## Styling contract
 
@@ -41,24 +42,29 @@ Current boundary contract:
 - `TextField` is the text-entry component. `Input` remains exported and deprecated. `DataTable` is the table component. The low-level `Table` parts remain exported and deprecated. `Hr` is not part of the public entry; use `Divider`.
 - `NavigationSuite` is the adaptive navigation API. Its slots are `bar`, `rail`, and `drawer`.
 - Client components: `Button`, `ButtonGroup`, `Card`, `Input`, `TextField`, `Checkbox`, `RadioGroup`, `Label`, `Avatar`, `Divider`, `NavigationBar`, `AppBar`, `Footer`, and `NavigationDrawer`. These components either expose browser event props, compose client-only Radix primitives, or use React state/effects.
-- `ThemeProvider` is client-only. `ThemeScript` and `YakadDocument` are server-compatible.
+- Import server-compatible modules from `@yakad/ui`. Import interactive components and `ThemeProvider` from `@yakad/ui/client`.
+- `ThemeProvider` is client-only. `ThemeScript`, `YakadThemeHead`, and `YakadDocument` are server-compatible.
+- `useTheme().resolvedTheme` is `"light"` for the default `system` theme until `ready` is true. Do not branch markup on it before `ready`.
 
 A client component can be imported and rendered from a Server Component. Server-to-client props must still be serializable; callback props cannot be passed from a Server Component unless the framework explicitly supports that action pattern.
 
 ## Next.js App Router
 
-`YakadDocument` provides the root `html` and `body` elements without requiring the application author to write those tags. Example:
+The root layout owns `html` and `body`. `YakadThemeHead` supplies the font preload and the pre-paint theme script, which React 19 hoists into `head`. `YakadDocument` is the document shell for hosts that are not the App Router; its `head` and optional title would race the Metadata API.
 
 ```tsx
-import { YakadDocument } from "@yakad/ui";
 import type { ReactNode } from "react";
+import { YakadThemeHead } from "@yakad/ui";
 import "@yakad/ui/styles.css";
 
 export default function RootLayout({ children }: { children: ReactNode }) {
     return (
-        <YakadDocument lang="fa" dir="rtl">
-            {children}
-        </YakadDocument>
+        <html lang="fa" dir="rtl" suppressHydrationWarning>
+            <body>
+                <YakadThemeHead />
+                {children}
+            </body>
+        </html>
     );
 }
 ```

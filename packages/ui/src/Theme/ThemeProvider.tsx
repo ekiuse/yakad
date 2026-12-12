@@ -33,6 +33,13 @@ export type { Theme, ResolvedTheme } from "./preferences";
 
 export interface ThemeContextValue {
     theme: Theme;
+    /**
+     * Active light or dark appearance.
+     * System preference is not read during render. Until `ready` is true, a
+     * `system` theme (the default) reports `"light"`. Branching markup on
+     * `resolvedTheme` before `ready` makes the server HTML and the hydrated
+     * tree disagree.
+     */
     resolvedTheme: ResolvedTheme;
     /** True after browser preferences have been read. */
     ready: boolean;

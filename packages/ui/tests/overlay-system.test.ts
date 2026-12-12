@@ -7,7 +7,7 @@ const packageJson = JSON.parse(read("package.json")) as {
     dependencies: Record<string, string>;
     scripts: Record<string, string>;
 };
-const rootExports = read("src/index.ts");
+const rootExports = read("src/client.ts");
 const overlayCss = read("src/Overlay/Overlay.module.css");
 const overlayTokens = read("src/Theme/component/Overlay/tokens.ts");
 const componentTokens = read("src/Theme/component/css-tokens.ts");
@@ -29,7 +29,7 @@ test("all overlay components use explicit client boundaries and Radix behavior p
         assert.ok(source.includes(component.primitive), `${component.name} must use its Radix primitive`);
         assert.match(source, /Overlay\.module\.css/, `${component.name} must use package overlay styles`);
         assert.ok(existsSync(component.entry), `${component.name} must have a public entry point`);
-        assert.ok(rootExports.includes(`export * from "./${component.name}";`), `${component.name} must be exported from the package root`);
+        assert.ok(rootExports.includes(`export * from "./${component.name}";`), `${component.name} must be exported from @yakad/ui/client`);
     }
 });
 

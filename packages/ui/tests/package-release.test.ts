@@ -22,15 +22,25 @@ test("package metadata exposes the supported entry points", () => {
         types: "./dist/index.d.ts",
         default: "./dist/index.js",
     });
+    assert.deepEqual(manifest.exports?.["./client"], {
+        types: "./dist/client.d.ts",
+        default: "./dist/client.js",
+    });
     assert.equal(manifest.exports?.["./styles.css"], "./styles.css");
 
     const entry = read("src/index.ts");
+    const client = read("src/client.ts");
     for (const family of [
-        "./Snackbar", "./Badge", "./ProgressIndicator", "./LoadingIndicator",
-        "./List", "./DataTable", "./Dialog", "./FormField", "./ToggleButton",
-        "./Carousel", "./Typography", "./Layout",
+        "./Badge", "./ProgressIndicator", "./LoadingIndicator",
+        "./List", "./Typography", "./Layout", "./Document",
     ]) {
-        assert.ok(entry.includes(`from "${family}"`), `missing public export ${family}`);
+        assert.ok(entry.includes(`from "${family}"`), `missing server export ${family}`);
+    }
+    for (const family of [
+        "./Snackbar", "./DataTable", "./Dialog", "./FormField", "./ToggleButton",
+        "./Carousel", "./Theme/ThemeProvider",
+    ]) {
+        assert.ok(client.includes(`from "${family}"`), `missing client export ${family}`);
     }
 });
 
@@ -49,6 +59,8 @@ test("quality and release scripts execute the release checks", () => {
     assert.match(manifest.scripts?.["prepublishOnly"] ?? "", /check/);
     assert.match(manifest.scripts?.["test:tokens"] ?? "", /tests\/package-release\.test\.ts/);
     assert.match(manifest.scripts?.["test:tokens"] ?? "", /tests\/package-ssr\.test\.tsx/);
+    assert.match(manifest.scripts?.["test:tokens"] ?? "", /tests\/package-boundaries\.test\.ts/);
+    assert.match(manifest.scripts?.["test:tokens"] ?? "", /tests\/rtl-controls\.test\.tsx/);
 });
 
 test("build generates the public stylesheet referenced by package exports", () => {

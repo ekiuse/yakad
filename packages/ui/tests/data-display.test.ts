@@ -6,7 +6,8 @@ import { dataDisplayTokens } from "../src/Theme/component/DataDisplay/tokens";
 import { flattenTokens } from "../src/Theme/utils/css";
 
 const read = (path: string) => readFileSync(path, "utf8");
-const rootExports = read("src/index.ts");
+const serverExports = read("src/index.ts");
+const clientExports = read("src/client.ts");
 const packageJson = JSON.parse(read("package.json")) as { scripts: Record<string, string> };
 const tableSource = read("src/DataTable/DataTable.tsx");
 const tableCss = read("src/DataTable/DataTable.module.css");
@@ -23,7 +24,8 @@ test("List and DataTable have public entry points and root exports", () => {
         ["DataTable", "src/DataTable/index.ts"],
     ]) {
         assert.ok(existsSync(entry), `${name} entry point must exist`);
-        assert.ok(rootExports.includes(`export * from "./${name}";`), `${name} must be exported`);
+        const surface = name === "DataTable" ? clientExports : serverExports;
+        assert.ok(surface.includes(`export * from "./${name}";`), `${name} must be exported`);
     }
 });
 

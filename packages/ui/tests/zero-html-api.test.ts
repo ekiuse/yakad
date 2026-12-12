@@ -13,10 +13,14 @@ test("the package root exports the zero-HTML document and typography APIs", () =
 test("the complete core and semantic layout APIs are exported", () => {
     const layout = source("src/Layout/index.ts");
     for (const component of [
-        "AspectRatio", "Box", "Center", "Container", "Flex", "Grid", "Footer", "Main",
-        "Semantic", "Spacer", "NavigationRail", "NavigationDrawer", "PageShell",
+        "AspectRatio", "Box", "Center", "Container", "Flex", "Grid", "Main",
+        "Semantic", "Spacer", "PageShell",
     ]) {
         assert.ok(layout.includes(`"./${component}"`), `missing layout export ${component}`);
+    }
+    const client = source("src/client.ts");
+    for (const component of ["Footer", "NavigationRail", "NavigationDrawer", "AppBar"]) {
+        assert.ok(client.includes(component), `missing client layout export ${component}`);
     }
 
     const flex = source("src/Layout/Flex/index.ts");
@@ -33,7 +37,7 @@ test("all new public layout components have CSS Modules and entry points", () =>
         "src/Layout/Spacer/Spacer.tsx", "src/Layout/Spacer/Spacer.module.css", "src/Layout/Spacer/index.ts",
         "src/Layout/Semantic/Semantic.tsx", "src/Layout/Semantic/Semantic.module.css", "src/Layout/Semantic/index.ts",
         "src/Typography/Typography.tsx", "src/Typography/Typography.module.css", "src/Typography/index.ts",
-        "src/Document/YakadDocument.tsx", "src/Document/index.ts",
+        "src/Document/YakadDocument.tsx", "src/Document/YakadThemeHead.tsx", "src/Document/index.ts",
     ];
 
     for (const file of files) assert.ok(existsSync(file), `missing ${file}`);

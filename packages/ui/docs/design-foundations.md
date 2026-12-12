@@ -20,7 +20,7 @@ noted below.
 ## Typography
 
 - The 15 baseline Material type styles and 15 emphasized companion styles remain available.
-- `@yakad/ui` ships Roboto Flex and preloads the Latin file from `YakadDocument`.
+- `@yakad/ui` ships Roboto Flex and preloads the Latin file from `YakadDocument` and `YakadThemeHead`.
   `--md-ref-typeface-brand` is `Roboto Flex` and `--md-ref-typeface-plain` is `Roboto Flex Text`.
   Both stacks use that variable font, so `wdth`, `GRAD`, and `opsz` can render.
 - Emphasized styles set the Material variable axes `wdth` 100 and `GRAD` 0, in addition to weight.
@@ -37,6 +37,7 @@ Example:
 ```tsx
 <Typography
     variant="headline-large"
+    as="h1"
     emphasized
     fontAxes={{ width: 105, grade: 20, opticalSize: 32 }}
 >
