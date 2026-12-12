@@ -53,13 +53,20 @@ test("quality and release scripts execute the release checks", () => {
 
 test("build generates the public stylesheet referenced by package exports", () => {
     const generator = read("src/Theme/generator.ts");
-    assert.match(generator, /styles\.css/);
-    assert.ok(generator.includes('@import "./dist/Theme/css/index.css";'));
+    const colorGenerator = read("src/Theme/color/generator.ts");
+    const paths = read("src/Theme/css/paths.ts");
+
+    assert.match(paths, /src\/Theme\/css/);
+    assert.match(generator, /generatedThemePath\("theme\.css"\)/);
+    assert.match(colorGenerator, /generatedThemePath\("colors\.css"\)/);
+    assert.doesNotMatch(generator, /dist\/theme\//);
+    assert.doesNotMatch(colorGenerator, /dist\/theme\//);
+    assert.doesNotMatch(generator, /styles\.css/);
 
     const stylesheetIndex = read("src/Theme/css/index.css");
     for (const importedFile of [
-        "../../theme/color/colors.css",
-        "../../theme/theme.css",
+        "./colors.css",
+        "./theme.css",
         "./light.css",
         "./dark.css",
         "./base.css",
@@ -69,6 +76,7 @@ test("build generates the public stylesheet referenced by package exports", () =
             `missing stylesheet import ${importedFile}`,
         );
     }
+    assert.equal(read("styles.css"), '@import "./dist/Theme/css/index.css";\n');
     assert.ok(existsSync("src/Theme/css/index.css"));
     assert.ok(existsSync("src/Theme/css/base.css"));
     assert.ok(existsSync("src/Theme/css/light.css"));

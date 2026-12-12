@@ -19,7 +19,7 @@
     border-radius: var(--md-comp-feedback-badge-shape, 999px);
     color: var(--md-comp-feedback-badge-content-color, var(--md-sys-color-on-error));
     background: var(--md-comp-feedback-badge-color, var(--md-sys-color-error));
-    font-family: var(--md-sys-typescale-label-small-font);
+    font-family: var(--md-sys-typescale-label-small-family);
     font-size: 0.6875rem;
     font-weight: 600;
     line-height: 1;

@@ -1,5 +1,12 @@
 import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { dirname } from "node:path";
+import { lightColorRoles } from "./color/roles";
+import { createColorVariables } from "./color/tokens";
+import { generatedThemePath } from "./css/paths";
+import {
+    findUnemittedStyleReferences,
+    readPackageStylesheets,
+} from "./css/verify";
 import { themeTokens } from "./theme";
 import { createShapeMorphVariables } from "./shape/morph";
 import { createCssRule, flattenTokens, type CssVariables } from "./utils/css";
@@ -18,8 +25,13 @@ function addTypographyScaleVariables(
     for (const [role, sizes] of Object.entries(scale)) {
         for (const [size, properties] of Object.entries(sizes)) {
             const prefix = `${prefixBase}-${role}-${size}`;
+            const family = `var(--md-ref-typeface-${properties.fontFamily})`;
 
-            variables[`${prefix}-font`] = `var(--md-ref-typeface-${properties.fontFamily})`;
+            // `font-family` must use `-family`. `-font` is a complete `font`
+            // shorthand (weight, size, line-height, family). Letter-spacing
+            // stays on `-tracking` because it is not part of the shorthand.
+            variables[`${prefix}-family`] = family;
+            variables[`${prefix}-font`] = `${properties.fontWeight} ${properties.fontSize}/${properties.lineHeight} ${family}`;
             variables[`${prefix}-size`] = properties.fontSize;
             variables[`${prefix}-line-height`] = properties.lineHeight;
             variables[`${prefix}-weight`] = properties.fontWeight;
@@ -150,19 +162,32 @@ export function generateThemeCss(): string {
     return `${createCssRule(":root", createThemeVariables())}\n`;
 }
 
+export function emittedCustomProperties(): Set<string> {
+    return new Set([
+        ...Object.keys(createThemeVariables()),
+        ...Object.keys(createColorVariables(lightColorRoles)),
+    ]);
+}
+
+export function assertStylesheetsMatchTheme(packageRoot = process.cwd()): void {
+    const missing = findUnemittedStyleReferences(
+        readPackageStylesheets(packageRoot),
+        emittedCustomProperties(),
+    );
+
+    if (missing.length > 0) {
+        throw new Error(
+            `CSS references custom properties the theme generator does not emit:\n${missing.join("\n")}`,
+        );
+    }
+}
+
 export function writeThemeCss(): string {
-    const output = resolve(process.cwd(), "dist/theme/theme.css");
-    const css = generateThemeCss();
+    assertStylesheetsMatchTheme();
 
+    const output = generatedThemePath("theme.css");
     mkdirSync(dirname(output), { recursive: true });
-    writeFileSync(output, css);
-
-    // Keep the package-level stylesheet stable and delegate the generated
-    // theme imports to the canonical stylesheet copied into dist.
-    const publicStylesheet = resolve(process.cwd(), "styles.css");
-    const publicStylesheetContent = '@import "./dist/Theme/css/index.css";\n';
-
-    writeFileSync(publicStylesheet, publicStylesheetContent, "utf8");
+    writeFileSync(output, generateThemeCss());
 
     return output;
 }

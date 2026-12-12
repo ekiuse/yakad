@@ -9,14 +9,17 @@
 
 ## Build and stylesheet generation
 
-Run `npm run build`. The theme generator writes:
+Run `npm run build`. Color and theme generation write these files next to the
+foundation sheets, using the same `Theme` directory casing the rest of the
+package uses:
 
-- `dist/theme/theme.css`
-- `styles.css`
+- `src/Theme/css/colors.css`
+- `src/Theme/css/theme.css`
 
-The public stylesheet imports generated color roles, generated theme variables,
-light and dark color-scheme declarations, and the low-specificity document
-foundations. Import `@yakad/ui/styles.css` once in the application root.
+The CSS copy step publishes that directory as `dist/Theme/css`. `styles.css`
+is a stable package entry (`@import "./dist/Theme/css/index.css"`) and is not
+rewritten by the generator. Import `@yakad/ui/styles.css` once in the
+application root.
 
 ## React and Next.js SSR
 

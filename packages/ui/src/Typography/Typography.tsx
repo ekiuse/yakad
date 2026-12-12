@@ -126,7 +126,7 @@ function createTypographyTokenStyle(
     const fallbackTypeface = typefaceTokens[token.fontFamily];
 
     return {
-        fontFamily: `var(${prefix}-font, ${fallbackTypeface})`,
+        fontFamily: `var(${prefix}-family, ${fallbackTypeface})`,
         fontSize: `var(${prefix}-size, ${token.fontSize})`,
         fontWeight: `var(${prefix}-weight, ${token.fontWeight})`,
         lineHeight: `var(${prefix}-line-height, ${token.lineHeight})`,

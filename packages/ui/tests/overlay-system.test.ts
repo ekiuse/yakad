@@ -99,7 +99,7 @@ test("overlay components expose stable data slots and accessible primitive compo
 });
 
 test("overlay component tokens are connected to the public theme generator", () => {
-    assert.match(componentTokens, /overlay: overlayTokens/);
+    assert.match(componentTokens, /overlay: publishComponentTokens\(overlayTokens\)/);
     assert.match(themeGenerator, /themeTokens\.component\.overlay/);
     assert.match(themeGenerator, /"--md-comp-overlay"/);
     for (const token of ["dialog", "popover", "menu", "tooltip", "bottomSheet", "scrim"]) {

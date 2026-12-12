@@ -92,7 +92,7 @@ pure functions and do not read browser globals.
 The theme generator emits the foundation variables during `npm run build`:
 
 - `--md-sys-color-*`
-- `--md-sys-typescale-*` and `--md-sys-typescale-emphasized-*`
+- `--md-sys-typescale-*` and `--md-sys-typescale-emphasized-*`. `*-font` is a `font` shorthand (weight, size, line-height, family). `*-family` is only the family, for `font-family`. Letter-spacing stays on `*-tracking`.
 - `--md-sys-shape-corner-*` and `--yakad-shape-morph-*`
 - `--md-sys-elevation-*` and `--yakad-elevation-*`
 - `--yakad-motion-*`, `--yakad-motion-scheme-*`, `--md-sys-motion-*`, and `--yakad-motion-spring-*`

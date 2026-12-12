@@ -125,7 +125,7 @@ test("TimePicker utilities validate 24-hour values and serialize zero-padded tim
 });
 
 test("form component tokens are connected to the public theme generator", () => {
-    assert.match(componentTokens, /form: formTokens/);
+    assert.match(componentTokens, /form: publishComponentTokens\(formTokens\)/);
     assert.match(themeGenerator, /themeTokens\.component\.form/);
     assert.match(themeGenerator, /"--md-comp-form"/);
     for (const group of ["switch", "slider", "chip", "select", "searchBar", "textArea", "datePicker", "timePicker"]) {

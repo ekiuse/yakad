@@ -83,7 +83,7 @@ test("DataTable pagination clamps invalid ranges and returns the requested page"
 });
 
 test("data display styles consume semantic tokens and responsive states", () => {
-    assert.match(themeCssTokens, /dataDisplay: dataDisplayCssTokens/);
+    assert.match(themeCssTokens, /dataDisplay: publishComponentTokens\(dataDisplayCssTokens\)/);
     assert.match(themeGenerator, /themeTokens\.component\.dataDisplay/);
     assert.match(tableCss, /prefers-reduced-motion|data-align/);
     assert.match(tableCss, /data-table-header-color/);

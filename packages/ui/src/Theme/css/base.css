@@ -20,8 +20,8 @@
 :where(body) {
     min-block-size: 100vh;
     margin: 0;
-    background-color: var(--md-sys-color-surface, #fff);
-    color: var(--md-sys-color-on-surface, #1d1b20);
+    background-color: var(--md-sys-color-surface);
+    color: var(--md-sys-color-on-surface);
     font-family: var(--md-ref-typeface-plain, system-ui, sans-serif);
     font-optical-sizing: auto;
     font-kerning: normal;
@@ -108,8 +108,8 @@
 }
 
 .yakad-surface {
-    color: var(--md-sys-color-on-surface, #1d1b20);
-    background: var(--md-sys-color-surface, #fff);
+    color: var(--md-sys-color-on-surface);
+    background: var(--md-sys-color-surface);
     border-radius: var(--md-sys-shape-corner-medium, 0.75rem);
 }
 

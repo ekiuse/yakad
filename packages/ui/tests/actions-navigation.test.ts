@@ -43,7 +43,7 @@ test("Phase 6 action and navigation components have public entry points", () => 
 });
 
 test("expressive actions and navigation tokens are connected to the public theme generator", () => {
-    assert.match(themeCssTokens, /actions: actionsCssTokens/);
+    assert.match(themeCssTokens, /actions: publishComponentTokens\(actionsCssTokens\)/);
     assert.match(themeGenerator, /themeTokens\.component\.actions/);
     assert.match(themeGenerator, /"--md-comp-actions"/);
     const variables = flattenTokens(actionsTokens, "--md-comp-actions");

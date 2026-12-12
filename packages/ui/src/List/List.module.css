@@ -39,15 +39,15 @@
 .content { display: flex; flex: 1; min-inline-size: 0; flex-direction: column; gap: 0.125rem; }
 .overline {
     color: var(--md-comp-data-display-list-supporting-color, var(--md-sys-color-on-surface-variant));
-    font: var(--md-sys-typescale-label-small-weight) var(--md-sys-typescale-label-small-size)/var(--md-sys-typescale-label-small-line-height) var(--md-sys-typescale-label-small-font);
+    font: var(--md-sys-typescale-label-small-font); letter-spacing: var(--md-sys-typescale-label-small-tracking);
 }
 .headline {
     overflow: hidden;
     color: inherit;
-    font: var(--md-sys-typescale-body-large-weight) var(--md-sys-typescale-body-large-size)/var(--md-sys-typescale-body-large-line-height) var(--md-sys-typescale-body-large-font);
+    font: var(--md-sys-typescale-body-large-font); letter-spacing: var(--md-sys-typescale-body-large-tracking);
     text-overflow: ellipsis;
 }
 .supporting, .body {
     color: var(--md-comp-data-display-list-supporting-color, var(--md-sys-color-on-surface-variant));
-    font: var(--md-sys-typescale-body-medium-weight) var(--md-sys-typescale-body-medium-size)/var(--md-sys-typescale-body-medium-line-height) var(--md-sys-typescale-body-medium-font);
+    font: var(--md-sys-typescale-body-medium-font); letter-spacing: var(--md-sys-typescale-body-medium-tracking);
 }

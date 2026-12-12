@@ -67,7 +67,7 @@ test("loading indicator has status semantics and reduced-motion support", () => 
 });
 
 test("feedback component tokens are connected to generated theme variables", () => {
-    assert.match(themeCssTokens, /feedback: feedbackCssTokens/);
+    assert.match(themeCssTokens, /feedback: publishComponentTokens\(feedbackCssTokens\)/);
     assert.match(themeGenerator, /themeTokens\.component\.feedback/);
     const variables = flattenTokens(feedbackTokens, "--md-comp-feedback");
     assert.ok(Object.keys(variables).length >= 20);

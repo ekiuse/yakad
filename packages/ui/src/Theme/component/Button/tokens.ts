@@ -178,7 +178,7 @@ export const buttonTokens = {
     sizes: buttonSizeTokens,
     variants: buttonVariantTokens,
     typography: {
-        label: "var(--md-sys-typescale-label-large-font)",
+        label: "var(--md-sys-typescale-label-large-family)",
     },
     shape: {
         default: "round",
