@@ -397,7 +397,7 @@ const DatePicker = (props: DatePickerProps) => {
                                 <button type="button" data-yakad-state="" className={styles.dateNav} aria-label={nextMonthLabel} onClick={() => navigateMonth(1)}><span aria-hidden="true">{isRtl ? "‹" : "›"}</span></button>
                             </span>
                         </div>
-                        <div ref={calendarRef} className={styles.dateGrid} role="grid" aria-label={monthTitle}>
+                        <div ref={calendarRef} className={styles.dateCalendar} role="grid" aria-label={monthTitle}>
                             <div role="row" className={styles.dateGrid}>
                                 {weekdayLabels.map((weekday, index) => (
                                     <span key={`${weekday}-${index}`} role="columnheader" className={styles.dateWeekday}>{weekday}</span>
