@@ -99,3 +99,5 @@ __pycache__/
 # Temporary folders
 tmp/
 temp/
+# Generated font family packages (scripts/generate-packages.mjs)
+packages/fonts/generated/

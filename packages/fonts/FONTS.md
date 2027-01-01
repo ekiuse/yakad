@@ -10,7 +10,7 @@ Users are solely responsible for complying with each font's license and usage re
 
 ## Scope
 
-This catalog records the fonts included in `@yakad/fonts`. Language coverage uses the Google Fonts language database. A language is listed as covered only when two included fonts contain every required character used for verification.
+This catalog records every Yakad font. The core `@yakad/fonts` package ships the Quranic, historical and Iranian Quran fonts; each language family ships as its own generated `@yakad/font-<slug>` package (see README.md). Language coverage uses the Google Fonts language database. A language is listed as covered only when two included fonts contain every required character used for verification.
 
 When a language record includes base exemplar characters, those characters are the verification set. When a language record has no base exemplars, the characters in its sample text are used instead. Languages with neither base exemplars nor sample text are listed separately because support cannot be verified.
 

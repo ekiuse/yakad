@@ -1,38 +1,23 @@
 # Install Fonts
 
+Yakad fonts are split so installs stay small: `@yakad/fonts` is the core
+(Quranic, historical and Iranian Quran fonts), and every language family
+is its own `@yakad/font-<slug>` package.
+
+## Core fonts
+
 ```bash
 npm install @yakad/fonts
 ```
 
-## React template
-
-The Vite template loads font files directly. Create `src/styles/fonts.css`:
-
-```css
-@font-face {
-    font-family: "Yakad Naskh";
-    src: url("@yakad/fonts/assets/fonts/naskh.ttf") format("truetype");
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: "Yakad Naskh";
-    src: url("@yakad/fonts/assets/fonts/naskhBold.ttf") format("truetype");
-    font-weight: 700;
-    font-style: normal;
-    font-display: swap;
-}
-```
-
-Import that file from `src/main.tsx`:
+Import the ready-made `@font-face` rules once, for example in
+`src/main.tsx`:
 
 ```tsx
-import "@/styles/fonts.css"
+import "@yakad/fonts/css"
 ```
 
-Then apply the font:
+Then apply a family:
 
 ```css
 .quran {
@@ -40,12 +25,30 @@ Then apply the font:
 }
 ```
 
-The Kufi file is `@yakad/fonts/assets/fonts/kufi.ttf`.
+## A language family
+
+Install only the families you need:
+
+```bash
+npm install @yakad/font-noto-sans-sc
+```
+
+```css
+@import "@yakad/font-noto-sans-sc";
+
+.text {
+    font-family: "Noto Sans SC", sans-serif;
+}
+```
+
+The package name is `@yakad/font-` plus the family name in kebab-case.
+`fontPackageName` from `@yakad/fonts` computes it, and
+`@yakad/fonts/catalog` lists every font with its license and languages.
 
 ## Next.js
 
 ```tsx
-import { HafsUthmanicKufi, HafsUthmanicNaskh } from "@yakad/fonts"
+import { HafsUthmanicKufi, HafsUthmanicNaskh } from "@yakad/fonts/next"
 ```
 
 | Export | Use |
