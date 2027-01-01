@@ -91,6 +91,8 @@ const Chip = forwardRef<HTMLButtonElement, ChipProps>(
 
         if (!onRemove) return chipButton;
 
+        // The remove button is a sibling of the chip button, never nested
+        // inside it, so both stay independently focusable/activatable.
         return (
             <span className={styles.chipWrap} data-slot="chip-with-remove">
                 {chipButton}
@@ -115,17 +117,20 @@ export interface ChipGroupProps extends HTMLAttributes<HTMLDivElement> {
     label: string;
 }
 
-function ChipGroup({ label, className, ...props }: ChipGroupProps) {
-    return (
-        <div
-            {...props}
-            role="group"
-            aria-label={label}
-            data-slot="chip-group"
-            className={[styles.chipGroup, className].filter(Boolean).join(" ")}
-        />
-    );
-}
+const ChipGroup = forwardRef<HTMLDivElement, ChipGroupProps>(
+    function ChipGroup({ label, className, ...props }, ref) {
+        return (
+            <div
+                {...props}
+                ref={ref}
+                role="group"
+                aria-label={label}
+                data-slot="chip-group"
+                className={[styles.chipGroup, className].filter(Boolean).join(" ")}
+            />
+        );
+    },
+);
 
 ChipGroup.displayName = "ChipGroup";
 

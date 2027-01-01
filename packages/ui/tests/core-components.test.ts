@@ -28,14 +28,14 @@ const packageIndex = read("src/client.ts");
 
 test("Button color roles, disabled opacity, and elevation follow the Material spec", () => {
     for (const variant of ["filled", "filledTonal", "elevated"] as const) {
-        assert.equal(buttonVariantTokens[variant].disabledContainerOpacity, 0.12);
+        assert.equal(buttonVariantTokens[variant].disabledContainerOpacity, 0.10);
         assert.equal(buttonVariantTokens[variant].disabledContentColor, "var(--md-sys-color-on-surface)");
     }
     assert.equal(buttonVariantTokens.filled.elevation.hover, "level0");
     assert.equal(buttonVariantTokens.filledTonal.elevation.hover, "level0");
     assert.equal(buttonVariantTokens.elevated.elevation.hover, "level2");
-    assert.equal(buttonVariantTokens.outlined.contentColor, "var(--md-sys-color-primary)");
-    assert.equal(buttonVariantTokens.outlined.outlineColor, "var(--md-sys-color-outline)");
+    assert.equal(buttonVariantTokens.outlined.contentColor, "var(--md-sys-color-on-surface-variant)");
+    assert.equal(buttonVariantTokens.outlined.outlineColor, "var(--md-sys-color-outline-variant)");
     assert.equal(buttonVariantTokens.outlined.disabledOutlineColor, "var(--md-sys-color-on-surface)");
     assert.equal(buttonVariantTokens.outlined.disabledOutlineOpacity, 0.12);
     assert.equal(buttonVariantTokens.text.contentColor, "var(--md-sys-color-primary)");

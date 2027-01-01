@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { forwardRef } from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Divider } from "../Divider/Divider";
@@ -21,43 +21,51 @@ const buttonGroupVariants = cva(styles.root, {
 export type ButtonGroupProps = React.ComponentPropsWithoutRef<"div"> &
     VariantProps<typeof buttonGroupVariants>;
 
-function ButtonGroup({
-    className,
-    orientation = "horizontal",
-    ...props
-}: ButtonGroupProps) {
-    return (
-        <div
-            role="group"
-            data-slot="button-group"
-            data-orientation={orientation}
-            className={[buttonGroupVariants({ orientation }), className]
-                .filter(Boolean)
-                .join(" ")}
-            {...props}
-        />
-    );
-}
+const ButtonGroup = forwardRef<HTMLDivElement, ButtonGroupProps>(
+    function ButtonGroup({ className, orientation = "horizontal", ...props }, ref) {
+        return (
+            <div
+                ref={ref}
+                role="group"
+                data-slot="button-group"
+                data-orientation={orientation}
+                className={[buttonGroupVariants({ orientation }), className]
+                    .filter(Boolean)
+                    .join(" ")}
+                {...props}
+            />
+        );
+    },
+);
+
+ButtonGroup.displayName = "ButtonGroup";
 
 export type ButtonGroupTextProps = React.ComponentPropsWithoutRef<"div"> & {
     asChild?: boolean;
 };
 
-function ButtonGroupText({
-    className,
-    asChild = false,
-    ...props
-}: ButtonGroupTextProps) {
-    const Component = asChild ? Slot : "div";
+const ButtonGroupText = forwardRef<HTMLElement, ButtonGroupTextProps>(
+    function ButtonGroupText({ className, asChild = false, ...props }, ref) {
+        const textClassName = [styles.text, className].filter(Boolean).join(" ");
 
-    return (
-        <Component
-            data-slot="button-group-text"
-            className={[styles.text, className].filter(Boolean).join(" ")}
-            {...props}
-        />
-    );
-}
+        if (asChild) {
+            return (
+                <Slot ref={ref} data-slot="button-group-text" className={textClassName} {...props} />
+            );
+        }
+
+        return (
+            <div
+                ref={ref as React.Ref<HTMLDivElement>}
+                data-slot="button-group-text"
+                className={textClassName}
+                {...props}
+            />
+        );
+    },
+);
+
+ButtonGroupText.displayName = "ButtonGroupText";
 
 export type ButtonGroupSeparatorProps = Omit<
     React.ComponentProps<typeof Divider>,
@@ -66,22 +74,23 @@ export type ButtonGroupSeparatorProps = Omit<
     orientation?: "horizontal" | "vertical";
 };
 
-function ButtonGroupSeparator({
-    className,
-    orientation = "vertical",
-    ...props
-}: ButtonGroupSeparatorProps) {
-    return (
-        <Divider
-            data-slot="button-group-separator"
-            orientation={orientation}
-            decorative
-            className={[styles.separator, className]
-                .filter(Boolean)
-                .join(" ")}
-            {...props}
-        />
-    );
-}
+const ButtonGroupSeparator = forwardRef<HTMLDivElement, ButtonGroupSeparatorProps>(
+    function ButtonGroupSeparator({ className, orientation = "vertical", ...props }, ref) {
+        return (
+            <Divider
+                ref={ref}
+                data-slot="button-group-separator"
+                orientation={orientation}
+                decorative
+                className={[styles.separator, className]
+                    .filter(Boolean)
+                    .join(" ")}
+                {...props}
+            />
+        );
+    },
+);
+
+ButtonGroupSeparator.displayName = "ButtonGroupSeparator";
 
 export { ButtonGroup, ButtonGroupSeparator, ButtonGroupText };

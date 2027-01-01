@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from "react";
+import { forwardRef, type HTMLAttributes } from "react";
 import { cva } from "class-variance-authority";
 import type { ControlSize } from "../variants/scale";
 import styles from "./LoadingIndicator.module.css";
@@ -30,22 +30,32 @@ export interface LoadingIndicatorProps extends HTMLAttributes<HTMLSpanElement> {
     variant?: "contained" | "uncontained";
 }
 
-export function LoadingIndicator({
-    label = "Loading",
-    size = "medium",
-    variant = "uncontained",
-    className,
-    ...props
-}: LoadingIndicatorProps) {
-    return (
-        <span
-            {...props}
-            className={loadingIndicatorVariants({ size, variant, className })}
-            role="status"
-            aria-label={label}
-            data-slot="loading-indicator"
-        >
-            <span className={styles.shape} aria-hidden="true" />
-        </span>
-    );
-}
+const LoadingIndicator = forwardRef<HTMLSpanElement, LoadingIndicatorProps>(
+    function LoadingIndicator(
+        {
+            label = "Loading",
+            size = "medium",
+            variant = "uncontained",
+            className,
+            ...props
+        },
+        ref,
+    ) {
+        return (
+            <span
+                {...props}
+                ref={ref}
+                className={loadingIndicatorVariants({ size, variant, className })}
+                role="status"
+                aria-label={label}
+                data-slot="loading-indicator"
+            >
+                <span className={styles.shape} aria-hidden="true" />
+            </span>
+        );
+    },
+);
+
+LoadingIndicator.displayName = "LoadingIndicator";
+
+export { LoadingIndicator };

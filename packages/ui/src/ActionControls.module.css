@@ -145,29 +145,52 @@
 .extendedFab.large { min-block-size: 64px; padding-inline: 24px; }
 .extendedFab .fabIcon { inline-size: 24px; block-size: 24px; }
 
-/* Split button */
+/* Split button: two halves separated by a 2px gap. No overflow clipping on
+   the wrapper, so each half's focus ring paints in full; the halves carry
+   their own corners (outer: full/square per shape, inner: by size). */
 .splitButton {
+    --split-inner-radius: 4px;
+    --split-outer-radius: var(--md-comp-actions-split-button-shape, var(--md-sys-shape-corner-full, 999px));
     display: inline-flex;
     align-items: stretch;
-    overflow: hidden;
-    border-radius: var(--md-comp-actions-split-button-shape, var(--md-sys-shape-corner-full, 999px));
+    gap: 2px;
 }
 
-.splitActionButton { border-start-end-radius: 0 !important; border-end-end-radius: 0 !important; }
+.splitButton.splitLarge { --split-inner-radius: 8px; }
+.splitButton.splitExtraLarge { --split-inner-radius: 12px; }
+
+/* Square outer corners follow Button's per-size square container shape. */
+.splitButton.splitSquare.splitExtraSmall { --split-outer-radius: var(--md-comp-button-sizes-extra-small-container-shape-square, 12px); }
+.splitButton.splitSquare.splitSmall { --split-outer-radius: var(--md-comp-button-sizes-small-container-shape-square, 12px); }
+.splitButton.splitSquare.splitMedium { --split-outer-radius: var(--md-comp-button-sizes-medium-container-shape-square, 16px); }
+.splitButton.splitSquare.splitLarge { --split-outer-radius: var(--md-comp-button-sizes-large-container-shape-square, 28px); }
+.splitButton.splitSquare.splitExtraLarge { --split-outer-radius: var(--md-comp-button-sizes-extra-large-container-shape-square, 28px); }
+
+/* The action half keeps Button's outer (start) corners for the shape; only
+   its inner (end) corners shrink. !important holds them against Button's
+   pressed-state radius morph. */
+.splitActionButton {
+    border-start-end-radius: var(--split-inner-radius) !important;
+    border-end-end-radius: var(--split-inner-radius) !important;
+}
 .splitMenuTrigger {
+    position: relative;
     display: inline-flex;
     min-inline-size: var(--md-comp-actions-split-button-trigger-width, 48px);
     align-items: center;
     justify-content: center;
     border: 0;
-    border-inline-start: 1px solid color-mix(in srgb, currentColor 22%, transparent);
-    border-start-end-radius: inherit;
-    border-end-end-radius: inherit;
+    border-start-start-radius: var(--split-inner-radius);
+    border-end-start-radius: var(--split-inner-radius);
+    border-start-end-radius: var(--split-outer-radius);
+    border-end-end-radius: var(--split-outer-radius);
     background: var(--md-sys-color-primary);
     color: var(--md-sys-color-on-primary);
     font: inherit;
     cursor: pointer;
 }
+.splitActionButton:focus-visible,
+.splitMenuTrigger:focus-visible { z-index: 1; }
 .splitMenuTrigger:disabled { opacity: .38; cursor: not-allowed; }
 
 /* Toolbars */
@@ -202,7 +225,18 @@
 }
 .toolbarButton,
 .splitMenuTrigger { position: relative; }
+.toolbarButton[aria-pressed="true"] {
+    background: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+}
 .toolbarButton:disabled { opacity: .38; cursor: not-allowed; }
+@media (forced-colors: active) {
+    .toolbarButton[aria-pressed="true"] {
+        forced-color-adjust: none;
+        background: Highlight;
+        color: HighlightText;
+    }
+}
 
 @media (prefers-reduced-motion: reduce) {
     .toggleButton,

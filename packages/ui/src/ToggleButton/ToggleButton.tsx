@@ -57,44 +57,52 @@ export interface ToggleButtonGroupProps extends Omit<HTMLAttributes<HTMLDivEleme
     orientation?: "horizontal" | "vertical";
 }
 
-function ToggleButtonGroup({
-    label,
-    type = "single",
-    value,
-    defaultValue,
-    onValueChange,
-    disabled = false,
-    allowEmpty = true,
-    orientation = "horizontal",
-    className,
-    children,
-    ...props
-}: ToggleButtonGroupProps) {
-    const [internalValue, setInternalValue] = useState<ToggleGroupValue>(defaultValue);
-    const currentValue = value === undefined ? internalValue : value;
+const ToggleButtonGroup = forwardRef<HTMLDivElement, ToggleButtonGroupProps>(
+    function ToggleButtonGroup(
+        {
+            label,
+            type = "single",
+            value,
+            defaultValue,
+            onValueChange,
+            disabled = false,
+            allowEmpty = true,
+            orientation = "horizontal",
+            className,
+            children,
+            ...props
+        },
+        ref,
+    ) {
+        const [internalValue, setInternalValue] = useState<ToggleGroupValue>(defaultValue);
+        const currentValue = value === undefined ? internalValue : value;
 
-    const updateValue = (nextValue: ToggleGroupValue) => {
-        if (value === undefined) setInternalValue(nextValue);
-        onValueChange?.(nextValue);
-    };
+        const updateValue = (nextValue: ToggleGroupValue) => {
+            if (value === undefined) setInternalValue(nextValue);
+            onValueChange?.(nextValue);
+        };
 
-    return (
-        <ToggleGroupContext.Provider
-            value={{ type, value: currentValue, disabled, allowEmpty, onValueChange: updateValue }}
-        >
-            <div
-                {...props}
-                role="group"
-                aria-label={label}
-                data-slot="toggle-button-group"
-                data-orientation={orientation}
-                className={[styles.toggleGroup, className].filter(Boolean).join(" ")}
+        return (
+            <ToggleGroupContext.Provider
+                value={{ type, value: currentValue, disabled, allowEmpty, onValueChange: updateValue }}
             >
-                {children}
-            </div>
-        </ToggleGroupContext.Provider>
-    );
-}
+                <div
+                    {...props}
+                    ref={ref}
+                    role="group"
+                    aria-label={label}
+                    data-slot="toggle-button-group"
+                    data-orientation={orientation}
+                    className={[styles.toggleGroup, className].filter(Boolean).join(" ")}
+                >
+                    {children}
+                </div>
+            </ToggleGroupContext.Provider>
+        );
+    },
+);
+
+ToggleButtonGroup.displayName = "ToggleButtonGroup";
 
 export interface ToggleButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onChange"> {
     value?: string;
@@ -136,7 +144,18 @@ const ToggleButton = forwardRef<HTMLButtonElement, ToggleButtonProps>(
         const isDisabled = disabled || Boolean(group?.disabled);
 
         const handleClick: ButtonHTMLAttributes<HTMLButtonElement>["onClick"] = (event) => {
-            if (!isDisabled) {
+            // With allowEmpty=false, re-clicking the selection that keeps the
+            // group non-empty changes nothing: emit no change callbacks.
+            const isLockedSelection = Boolean(
+                group &&
+                value !== undefined &&
+                !group.allowEmpty &&
+                isPressed &&
+                (group.type === "single" ||
+                    !Array.isArray(group.value) ||
+                    group.value.length <= 1),
+            );
+            if (!isDisabled && !isLockedSelection) {
                 const next = !isPressed;
                 let reportedPressed = next;
                 if (group && value !== undefined) {

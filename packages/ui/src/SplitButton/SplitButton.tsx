@@ -17,9 +17,22 @@ const splitButtonVariants = cva(styles.splitButton, {
             outlined: styles.outlined,
             text: styles.text,
         },
+        size: {
+            extraSmall: styles.splitExtraSmall,
+            small: styles.splitSmall,
+            medium: styles.splitMedium,
+            large: styles.splitLarge,
+            extraLarge: styles.splitExtraLarge,
+        },
+        shape: {
+            round: null,
+            square: styles.splitSquare,
+        },
     },
     defaultVariants: {
         variant: "filled",
+        size: "medium",
+        shape: "round",
     },
 });
 
@@ -30,6 +43,8 @@ export interface SplitButtonProps {
     onAction?: () => void;
     variant?: "filled" | "filledTonal" | "tonal" | "elevated" | "outlined" | "text";
     size?: ControlSize;
+    /** Outer corner shape, mirroring Button: `round` is full, `square` uses the size's square shape. */
+    shape?: "round" | "square";
     disabled?: boolean;
     open?: boolean;
     defaultOpen?: boolean;
@@ -46,6 +61,7 @@ const SplitButton = forwardRef<HTMLElement, SplitButtonProps>(
             onAction,
             variant = "filled",
             size = "medium",
+            shape = "round",
             disabled = false,
             open,
             defaultOpen,
@@ -55,11 +71,15 @@ const SplitButton = forwardRef<HTMLElement, SplitButtonProps>(
         ref,
     ) {
         return (
-            <div className={splitButtonVariants({ variant })} data-slot="split-button">
+            <div
+                className={splitButtonVariants({ variant, size, shape })}
+                data-slot="split-button"
+            >
                 <Button
                     ref={ref}
                     variant={variant}
                     size={size}
+                    shape={shape}
                     disabled={disabled}
                     aria-label={actionLabel}
                     className={styles.splitActionButton}
