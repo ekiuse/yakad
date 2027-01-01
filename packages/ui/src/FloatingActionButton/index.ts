@@ -4,5 +4,6 @@ export type {
     ExtendedFloatingActionButtonProps,
     FloatingActionButtonVariant,
     FloatingActionButtonSize,
+    ExtendedFloatingActionButtonSize,
 } from "./FloatingActionButton";
 export * from "./FabMenu";

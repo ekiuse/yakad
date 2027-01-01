@@ -1,23 +1,56 @@
-.linear { inline-size: 100%; }
-.track {
+/* Material 3 Expressive progress: 4px gap between the active indicator
+   and the track (linear and circular), a 4px stop dot at the end of the
+   determinate linear track, and the buffer drawn as dots, not a bar. */
+.linear {
     position: relative;
-    display: block;
-    overflow: hidden;
     inline-size: 100%;
     block-size: var(--md-comp-feedback-progress-height, 4px);
+}
+.track {
+    position: absolute;
+    inset-block: 0;
+    display: block;
     border-radius: 999px;
     background: var(--md-comp-feedback-progress-track-color, var(--md-sys-color-secondary-container));
+    transition: inline-size var(--md-sys-motion-duration-medium2, 250ms) var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)), inset-inline-start var(--md-sys-motion-duration-medium2, 250ms) var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
 }
+/* Determinate: only the segment after the indicator (plus its 4px gap)
+   is drawn; its position/size come from inline styles. */
+.trackBefore { inset-inline-start: 0; inline-size: 0; }
+.trackAfter { inset-inline-end: 0; }
 .buffer, .indicator {
     position: absolute;
     inset-block: 0;
     inset-inline-start: 0;
     display: block;
-    border-radius: inherit;
+    border-radius: 999px;
+    transition: inline-size var(--md-sys-motion-duration-medium2, 250ms) var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
 }
-.buffer { background: color-mix(in srgb, var(--md-comp-feedback-progress-active-color, var(--md-sys-color-primary)) 24%, transparent); }
+/* Buffer: 4px dots spaced 8px apart over the track. The indicator paints
+   over the dots it has passed and the 4px gap stays empty because the
+   track segment itself starts after it. */
+.buffer {
+    background-image: radial-gradient(circle, var(--md-comp-feedback-progress-active-color, var(--md-sys-color-primary)) 2px, transparent 2.5px);
+    background-size: 8px 100%;
+    background-repeat: repeat-x;
+    background-position: 0 center;
+}
+:dir(rtl) .buffer { background-position: 100% center; }
 .indicator { background: var(--md-comp-feedback-progress-active-color, var(--md-sys-color-primary)); }
+/* 4px stop dot at the end of the determinate track. */
+.stopDot {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 0;
+    inline-size: 4px;
+    block-size: 4px;
+    border-radius: 50%;
+    background: var(--md-comp-feedback-progress-active-color, var(--md-sys-color-primary));
+    transform: translateY(-50%);
+}
 .linear[data-indeterminate="true"] .indicator { animation: linear-indeterminate 1.5s linear infinite; }
+.linear[data-indeterminate="true"] .trackBefore { animation: linear-track-before 1.5s linear infinite; }
+.linear[data-indeterminate="true"] .trackAfter { animation: linear-track-after 1.5s linear infinite; }
 .circular { display: inline-flex; inline-size: var(--md-comp-feedback-progress-circular-size, 2.5rem); block-size: var(--md-comp-feedback-progress-circular-size, 2.5rem); }
 .circular.extraSmall { inline-size: 1rem; block-size: 1rem; }
 .circular.small { inline-size: 1.5rem; block-size: 1.5rem; }
@@ -27,7 +60,11 @@
 .circular[data-indeterminate="true"] .circularSpinner { animation: circular-indeterminate 1.4s linear infinite; }
 .circular svg { display: block; inline-size: 100%; block-size: 100%; max-inline-size: none; }
 .circularTrack, .circularIndicator { fill: none; }
-.circularTrack { stroke: var(--md-comp-feedback-progress-track-color, var(--md-sys-color-secondary-container)); }
+.circularTrack {
+    stroke: var(--md-comp-feedback-progress-track-color, var(--md-sys-color-secondary-container));
+    stroke-linecap: round;
+    transition: stroke-dasharray var(--md-sys-motion-duration-medium2, 250ms) var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)), stroke-dashoffset var(--md-sys-motion-duration-medium2, 250ms) var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+}
 .circularIndicator {
     stroke: var(--md-comp-feedback-progress-active-color, var(--md-sys-color-primary));
     stroke-linecap: round;
@@ -67,15 +104,26 @@
     50% { inset-inline-start: 25%; inline-size: 55%; }
     100% { inset-inline-start: 100%; inline-size: 35%; }
 }
+@keyframes linear-track-before {
+    0% { inline-size: 0; }
+    50% { inline-size: max(0px, calc(25% - 4px)); }
+    100% { inline-size: calc(100% - 4px); }
+}
+@keyframes linear-track-after {
+    0% { inset-inline-start: 4px; inline-size: calc(100% - 4px); }
+    50% { inset-inline-start: calc(80% + 4px); inline-size: max(0px, calc(20% - 4px)); }
+    100% { inset-inline-start: calc(100% + 4px); inline-size: 0; }
+}
 @keyframes circular-indeterminate { from { transform: rotate(-90deg); } to { transform: rotate(270deg); } }
 @keyframes wavy-indeterminate { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) {
     .linear[data-indeterminate="true"] .indicator,
     .circular[data-indeterminate="true"] .circularSpinner,
     .wavy[data-indeterminate="true"] .wavyMotion { animation-duration: 3s; }
-    .circularIndicator { transition: none; }
+    .circularIndicator, .circularTrack, .track, .buffer, .indicator { transition: none; }
 }
 @media (forced-colors: active) {
     .track, .circularTrack, .wavyTrack { forced-color-adjust: none; background: Canvas; stroke: CanvasText; }
-    .indicator, .circularIndicator, .wavyIndicator { forced-color-adjust: none; background: Highlight; stroke: Highlight; }
+    .indicator, .stopDot, .circularIndicator, .wavyIndicator { forced-color-adjust: none; background: Highlight; stroke: Highlight; }
+    .buffer { forced-color-adjust: none; background-image: radial-gradient(circle, Highlight 2px, transparent 2.5px); }
 }

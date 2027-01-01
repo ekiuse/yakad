@@ -19,23 +19,37 @@ import styles from "../ActionControls.module.css";
 const toolbarVariants = cva(styles.toolbar, {
     variants: {
         variant: {
-            standard: null,
+            // Material 3 Expressive toolbars are floating (pill) or docked
+            // (full-width bar). "standard" is kept as a legacy alias for
+            // the floating toolbar, and "vibrant" as a convenience alias
+            // for a floating toolbar in the vibrant color scheme; use
+            // `colorScheme` to combine vibrant with the docked type.
+            standard: styles.floating,
             floating: styles.floating,
             docked: styles.docked,
+            vibrant: [styles.floating, styles.vibrant],
+        },
+        colorScheme: {
+            standard: null,
+            vibrant: styles.vibrant,
         },
     },
     defaultVariants: {
         variant: "standard",
+        colorScheme: "standard",
     },
 });
 
 export type ToolbarOrientation = "horizontal" | "vertical";
-export type ToolbarVariant = "standard" | "floating" | "docked";
+export type ToolbarVariant = "standard" | "floating" | "docked" | "vibrant";
+export type ToolbarColorScheme = "standard" | "vibrant";
 
 export interface ToolbarProps extends Omit<HTMLAttributes<HTMLDivElement>, "onKeyDown"> {
     label: string;
     orientation?: ToolbarOrientation;
     variant?: ToolbarVariant;
+    /** Standard (surface-container) or vibrant (primary-container). */
+    colorScheme?: ToolbarColorScheme;
     onKeyDown?: HTMLAttributes<HTMLDivElement>["onKeyDown"];
 }
 
@@ -85,6 +99,7 @@ const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(
             label,
             orientation = "horizontal",
             variant = "standard",
+            colorScheme = "standard",
             className,
             children,
             onKeyDown,
@@ -202,10 +217,11 @@ const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(
                 aria-label={label}
                 aria-orientation={orientation}
                 data-slot="toolbar"
+                data-color-scheme={variant === "vibrant" ? "vibrant" : colorScheme}
                 data-orientation={orientation}
                 onKeyDown={handleKeyDown}
                 onFocus={handleFocus}
-                className={toolbarVariants({ variant, className })}
+                className={toolbarVariants({ variant, colorScheme, className })}
             >
                 {children}
             </div>

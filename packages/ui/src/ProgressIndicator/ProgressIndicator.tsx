@@ -83,12 +83,26 @@ const LinearProgress = forwardRef<HTMLDivElement, LinearProgressProps>(
                 data-indeterminate={progress === undefined ? "true" : undefined}
                 data-slot="linear-progress"
             >
-                <span className={styles.track}>
-                    {bufferProgress !== undefined ? (
-                        <span className={styles.buffer} style={{ inlineSize: `${bufferProgress}%` }} />
-                    ) : null}
-                    <span className={styles.indicator} style={progress === undefined ? undefined : { inlineSize: `${progress}%` }} />
-                </span>
+                {/* Material 3 Expressive: a 4px gap separates the active
+                    indicator from the track on both sides, the buffer is
+                    drawn as dots over the track, and a 4px stop dot marks
+                    the end of the determinate track. The track is two
+                    segments so the gap is real empty space (with rounded
+                    ends) rather than a painted-over slice. */}
+                <span className={`${styles.track} ${styles.trackBefore}`} aria-hidden="true" />
+                <span
+                    className={`${styles.track} ${styles.trackAfter}`}
+                    aria-hidden="true"
+                    style={progress === undefined ? undefined : {
+                        insetInlineStart: `calc(${progress}% + 4px)`,
+                        inlineSize: `max(0px, calc(${100 - progress}% - 4px))`,
+                    }}
+                />
+                {bufferProgress !== undefined ? (
+                    <span className={styles.buffer} aria-hidden="true" style={{ inlineSize: `${bufferProgress}%` }} />
+                ) : null}
+                <span className={styles.indicator} aria-hidden="true" style={progress === undefined ? undefined : { inlineSize: `${progress}%` }} />
+                {progress !== undefined ? <span className={styles.stopDot} aria-hidden="true" /> : null}
             </div>
         );
     },
@@ -115,6 +129,20 @@ const CircularProgress = forwardRef<HTMLDivElement, CircularProgressProps>(
         const circumference = 2 * Math.PI * radius;
         const offset = progress === undefined ? 0 : circumference * (1 - progress / 100);
         const dash = progress === undefined ? `${circumference * 0.28} ${circumference * 0.72}` : `${circumference}`;
+        // Material 3 Expressive: a 4px gap separates the active arc from
+        // the track at both ends. The indicator's round caps extend 2px
+        // (half the 4px stroke) past its dash, and the track's round caps
+        // do the same, so the track dash starts 8px past the indicator
+        // dash end and is 16px shorter than the remaining arc. At 0%
+        // there is no active arc, so the track is a full circle; once
+        // the remaining arc fits inside the gaps the track disappears.
+        const activeFraction = progress === undefined ? 0.28 : progress / 100;
+        const trackDashLength = circumference * (1 - activeFraction) - 16;
+        const showTrack = activeFraction === 0 || trackDashLength > 0;
+        const trackDash = activeFraction === 0
+            ? `${circumference}`
+            : `${Math.max(0, trackDashLength)} ${circumference}`;
+        const trackOffset = activeFraction === 0 ? 0 : -(circumference * activeFraction + 8);
         return (
             <div
                 {...props}
@@ -131,7 +159,18 @@ const CircularProgress = forwardRef<HTMLDivElement, CircularProgressProps>(
             >
                 <div className={styles.circularSpinner}>
                     <svg viewBox="0 0 40 40" aria-hidden="true">
-                        <circle className={styles.circularTrack} cx="20" cy="20" r={radius} strokeWidth="4" />
+                        <circle
+                            className={styles.circularTrack}
+                            cx="20"
+                            cy="20"
+                            r={radius}
+                            strokeWidth="4"
+                            strokeDasharray={trackDash}
+                            strokeDashoffset={trackOffset}
+                            // A zero-length dash with a round cap would
+                            // still paint a dot; hide the track instead.
+                            style={showTrack ? undefined : { strokeLinecap: "butt", opacity: 0 }}
+                        />
                         <circle
                             className={styles.circularIndicator}
                             cx="20"

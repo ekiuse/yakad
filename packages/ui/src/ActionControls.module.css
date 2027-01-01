@@ -1,68 +1,376 @@
-/* Toggle buttons */
+/* Toggle buttons
+ *
+ * Material 3 Expressive toggle buttons on the Button size scale
+ * (XS 32 / S 40 / M 56 / L 96 / XL 136px) with Button typography,
+ * padding, icon size and shapes per size. Variants: standard (no
+ * border, surface-container-low, tonal selected), outlined (border,
+ * transparent, inverse-surface selected) and filled
+ * (surface-container-highest, primary selected).
+ *
+ * In a ToggleButtonGroup the default is the connected button-group
+ * behaviour: 2px gap, outer corners full/square, inner corners small
+ * (4px, 8px at L, 12px at XL), selected corners morph to the outer
+ * shape. A standard group uses size-dependent spacing
+ * (18/12/8/8/8px) and the pressed/selected button grows along the
+ * group axis while neighbours compress (transform approximation of
+ * the spec flex-grow behaviour, so no reflow at shrink-to-fit width).
+ *
+ * Corners are driven through per-corner variables so group rules can
+ * override individual corners without fighting the hover/pressed/
+ * selected shape morphs.
+ */
 .toggleGroup {
+    --toggle-group-spacing: 8px;
+    --toggle-group-inner-radius: 4px;
+    --toggle-group-outer-radius: var(--md-sys-shape-corner-full, 999px);
     display: inline-flex;
     align-items: center;
-    gap: var(--yakad-spacing-extra-small, 4px);
     max-inline-size: 100%;
 }
 
-.toggleGroup[data-orientation="vertical"] {
+.toggleGroupStandard { gap: var(--toggle-group-spacing); }
+.toggleGroupConnected { gap: 2px; }
+
+.toggleGroupVertical {
     flex-direction: column;
     align-items: stretch;
 }
 
+/* Group size drives standard spacing, inner radius and square shape. */
+.toggleGroupExtraSmall {
+    --toggle-group-spacing: 18px;
+    --toggle-group-inner-radius: 4px;
+    --toggle-group-shape-square: var(--md-comp-button-sizes-extra-small-container-shape-square, 10px);
+}
+.toggleGroupSmall {
+    --toggle-group-spacing: 12px;
+    --toggle-group-inner-radius: 4px;
+    --toggle-group-shape-square: var(--md-comp-button-sizes-small-container-shape-square, var(--md-sys-shape-corner-medium, 12px));
+}
+.toggleGroupMedium {
+    --toggle-group-spacing: 8px;
+    --toggle-group-inner-radius: 4px;
+    --toggle-group-shape-square: var(--md-comp-button-sizes-medium-container-shape-square, var(--md-sys-shape-corner-large, 16px));
+}
+.toggleGroupLarge {
+    --toggle-group-spacing: 8px;
+    --toggle-group-inner-radius: 8px;
+    --toggle-group-shape-square: var(--md-comp-button-sizes-large-container-shape-square, var(--md-sys-shape-corner-extra-large, 28px));
+}
+.toggleGroupExtraLarge {
+    --toggle-group-spacing: 8px;
+    --toggle-group-inner-radius: 12px;
+    --toggle-group-shape-square: var(--md-comp-button-sizes-extra-large-container-shape-square, var(--md-sys-shape-corner-extra-large, 28px));
+}
+
+.toggleGroupRound { --toggle-group-outer-radius: var(--md-comp-actions-toggle-button-shape, var(--md-sys-shape-corner-full, 999px)); }
+.toggleGroupSquare { --toggle-group-outer-radius: var(--toggle-group-shape-square, var(--md-sys-shape-corner-large, 16px)); }
+
 .toggleButton {
+    --toggle-corner-start-start: var(--toggle-shape-rest, var(--md-sys-shape-corner-full, 999px));
+    --toggle-corner-start-end: var(--toggle-shape-rest, var(--md-sys-shape-corner-full, 999px));
+    --toggle-corner-end-start: var(--toggle-shape-rest, var(--md-sys-shape-corner-full, 999px));
+    --toggle-corner-end-end: var(--toggle-shape-rest, var(--md-sys-shape-corner-full, 999px));
     position: relative;
+    isolation: isolate;
     display: inline-flex;
-    min-inline-size: 40px;
-    min-block-size: var(--md-comp-actions-toggle-button-min-height, 40px);
+    box-sizing: border-box;
+    min-inline-size: var(--toggle-height, 56px);
+    min-block-size: var(--toggle-height, 56px);
     align-items: center;
     justify-content: center;
-    gap: var(--yakad-spacing-small, 8px);
-    padding-inline: var(--md-comp-actions-toggle-button-horizontal-padding, 16px);
-    border: 1px solid var(--md-comp-actions-toggle-button-outline-color, var(--md-sys-color-outline));
-    border-radius: var(--yakad-shape-morph-expressive-control-rest, var(--md-comp-actions-toggle-button-shape, 999px));
-    background: var(--md-comp-actions-toggle-button-container-color, var(--md-sys-color-surface-container-low));
-    color: var(--md-comp-actions-toggle-button-content-color, var(--md-sys-color-on-surface));
-    font: var(--md-sys-typescale-label-large-font); letter-spacing: var(--md-sys-typescale-label-large-tracking);
+    gap: var(--toggle-icon-label-space, 8px);
+    padding-block: var(--toggle-padding-block, 16px);
+    padding-inline: var(--toggle-padding-inline, 24px);
+    border: var(--toggle-outline-width, 1px) solid transparent;
+    border-start-start-radius: var(--toggle-corner-start-start);
+    border-start-end-radius: var(--toggle-corner-start-end);
+    border-end-start-radius: var(--toggle-corner-end-start);
+    border-end-end-radius: var(--toggle-corner-end-end);
+    background: var(--toggle-container-color, var(--md-sys-color-surface-container-low));
+    color: var(--toggle-content-color, var(--md-sys-color-on-surface));
+    font-family: var(--toggle-label-font, var(--md-sys-typescale-label-large-family));
+    font-size: var(--toggle-label-size, var(--md-sys-typescale-label-large-size));
+    font-weight: var(--toggle-label-weight, var(--md-sys-typescale-label-large-weight));
+    line-height: var(--toggle-label-line-height, var(--md-sys-typescale-label-large-line-height));
+    letter-spacing: var(--toggle-label-tracking, var(--md-sys-typescale-label-large-tracking));
+    white-space: nowrap;
+    user-select: none;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
-    transition: background-color var(--md-sys-motion-duration-short3, 150ms) var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)), border-radius var(--yakad-motion-spring-spatial-duration, 500ms) var(--yakad-motion-spring-spatial-easing, var(--md-sys-motion-easing-emphasized));
+    transition: background-color var(--md-sys-motion-duration-short3, 150ms) var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)), border-color var(--md-sys-motion-duration-short3, 150ms) var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)), color var(--md-sys-motion-duration-short3, 150ms) var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)), transform var(--yakad-motion-spring-spatial-duration, 500ms) var(--yakad-motion-spring-spatial-easing, var(--md-sys-motion-easing-emphasized, cubic-bezier(0.2, 0, 0, 1))), border-radius var(--yakad-motion-spring-spatial-duration, 500ms) var(--yakad-motion-spring-spatial-easing, var(--md-sys-motion-easing-emphasized, cubic-bezier(0.2, 0, 0, 1)));
 }
 
+/* State layer, behind the label/icon like Button and FAB. */
+.toggleButton::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    background: currentColor;
+    content: "";
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--md-sys-motion-duration-short3, 150ms) var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.toggleButton:hover:not(:disabled)::before { opacity: var(--md-sys-state-hover-state-layer-opacity, .08); }
+.toggleButton:focus-visible::before { opacity: var(--md-sys-state-focus-state-layer-opacity, 0.1); }
+.toggleButton:active:not(:disabled)::before { opacity: var(--md-sys-state-pressed-state-layer-opacity, 0.1); }
+
+.toggleButton :global(svg) {
+    inline-size: var(--toggle-icon-size, 24px);
+    block-size: var(--toggle-icon-size, 24px);
+    flex-shrink: 0;
+}
+
+/* Sizes: Button's container height, padding, icon, outline width,
+ * shapes and typography for each step of the expressive scale. */
+.toggleButton.extraSmall {
+    --toggle-height: var(--md-comp-button-sizes-extra-small-container-height, 32px);
+    --toggle-padding-inline: var(--md-comp-button-sizes-extra-small-content-padding-inline, 12px);
+    --toggle-padding-block: var(--md-comp-button-sizes-extra-small-content-padding-block, 6px);
+    --toggle-icon-size: var(--md-comp-button-sizes-extra-small-icon-size, 20px);
+    --toggle-icon-label-space: var(--md-comp-button-sizes-extra-small-icon-label-space, 4px);
+    --toggle-outline-width: var(--md-comp-button-sizes-extra-small-outlined-outline-width, 1px);
+    --toggle-shape-square: var(--md-comp-button-sizes-extra-small-container-shape-square, 10px);
+    --toggle-shape-pressed: var(--md-comp-button-sizes-extra-small-pressed-container-shape, var(--md-sys-shape-corner-small, 8px));
+    --toggle-shape-selected: var(--md-sys-shape-corner-large, 16px);
+    --toggle-label-font: var(--md-comp-button-sizes-extra-small-typography-font);
+    --toggle-label-size: var(--md-comp-button-sizes-extra-small-typography-size);
+    --toggle-label-weight: var(--md-comp-button-sizes-extra-small-typography-weight);
+    --toggle-label-line-height: var(--md-comp-button-sizes-extra-small-typography-line-height);
+    --toggle-label-tracking: var(--md-comp-button-sizes-extra-small-typography-tracking);
+}
+.toggleButton.small {
+    --toggle-height: var(--md-comp-button-sizes-small-container-height, var(--md-comp-actions-toggle-button-min-height, 40px));
+    --toggle-padding-inline: var(--md-comp-button-sizes-small-content-padding-inline, var(--md-comp-actions-toggle-button-horizontal-padding, 16px));
+    --toggle-padding-block: var(--md-comp-button-sizes-small-content-padding-block, 10px);
+    --toggle-icon-size: var(--md-comp-button-sizes-small-icon-size, 20px);
+    --toggle-icon-label-space: var(--md-comp-button-sizes-small-icon-label-space, 8px);
+    --toggle-outline-width: var(--md-comp-button-sizes-small-outlined-outline-width, 1px);
+    --toggle-shape-square: var(--md-comp-button-sizes-small-container-shape-square, var(--md-sys-shape-corner-medium, 12px));
+    --toggle-shape-pressed: var(--md-comp-button-sizes-small-pressed-container-shape, var(--md-sys-shape-corner-small, 8px));
+    --toggle-shape-selected: var(--md-sys-shape-corner-large, 16px);
+    --toggle-label-font: var(--md-comp-button-sizes-small-typography-font);
+    --toggle-label-size: var(--md-comp-button-sizes-small-typography-size);
+    --toggle-label-weight: var(--md-comp-button-sizes-small-typography-weight);
+    --toggle-label-line-height: var(--md-comp-button-sizes-small-typography-line-height);
+    --toggle-label-tracking: var(--md-comp-button-sizes-small-typography-tracking);
+}
+.toggleButton.medium {
+    --toggle-height: var(--md-comp-button-sizes-medium-container-height, 56px);
+    --toggle-padding-inline: var(--md-comp-button-sizes-medium-content-padding-inline, 24px);
+    --toggle-padding-block: var(--md-comp-button-sizes-medium-content-padding-block, 16px);
+    --toggle-icon-size: var(--md-comp-button-sizes-medium-icon-size, 24px);
+    --toggle-icon-label-space: var(--md-comp-button-sizes-medium-icon-label-space, 8px);
+    --toggle-outline-width: var(--md-comp-button-sizes-medium-outlined-outline-width, 1px);
+    --toggle-shape-square: var(--md-comp-button-sizes-medium-container-shape-square, var(--md-sys-shape-corner-large, 16px));
+    --toggle-shape-pressed: var(--md-comp-button-sizes-medium-pressed-container-shape, var(--md-sys-shape-corner-medium, 12px));
+    --toggle-shape-selected: var(--md-sys-shape-corner-large, 16px);
+    --toggle-label-font: var(--md-comp-button-sizes-medium-typography-font);
+    --toggle-label-size: var(--md-comp-button-sizes-medium-typography-size);
+    --toggle-label-weight: var(--md-comp-button-sizes-medium-typography-weight);
+    --toggle-label-line-height: var(--md-comp-button-sizes-medium-typography-line-height);
+    --toggle-label-tracking: var(--md-comp-button-sizes-medium-typography-tracking);
+}
+.toggleButton.large {
+    --toggle-height: var(--md-comp-button-sizes-large-container-height, 96px);
+    --toggle-padding-inline: var(--md-comp-button-sizes-large-content-padding-inline, 48px);
+    --toggle-padding-block: var(--md-comp-button-sizes-large-content-padding-block, 32px);
+    --toggle-icon-size: var(--md-comp-button-sizes-large-icon-size, 32px);
+    --toggle-icon-label-space: var(--md-comp-button-sizes-large-icon-label-space, 12px);
+    --toggle-outline-width: var(--md-comp-button-sizes-large-outlined-outline-width, 2px);
+    --toggle-shape-square: var(--md-comp-button-sizes-large-container-shape-square, var(--md-sys-shape-corner-extra-large, 28px));
+    --toggle-shape-pressed: var(--md-comp-button-sizes-large-pressed-container-shape, var(--md-sys-shape-corner-large, 16px));
+    --toggle-shape-selected: var(--md-sys-shape-corner-extra-large, 28px);
+    --toggle-label-font: var(--md-comp-button-sizes-large-typography-font);
+    --toggle-label-size: var(--md-comp-button-sizes-large-typography-size);
+    --toggle-label-weight: var(--md-comp-button-sizes-large-typography-weight);
+    --toggle-label-line-height: var(--md-comp-button-sizes-large-typography-line-height);
+    --toggle-label-tracking: var(--md-comp-button-sizes-large-typography-tracking);
+}
+.toggleButton.extraLarge {
+    --toggle-height: var(--md-comp-button-sizes-extra-large-container-height, 136px);
+    --toggle-padding-inline: var(--md-comp-button-sizes-extra-large-content-padding-inline, 64px);
+    --toggle-padding-block: var(--md-comp-button-sizes-extra-large-content-padding-block, 48px);
+    --toggle-icon-size: var(--md-comp-button-sizes-extra-large-icon-size, 40px);
+    --toggle-icon-label-space: var(--md-comp-button-sizes-extra-large-icon-label-space, 16px);
+    --toggle-outline-width: var(--md-comp-button-sizes-extra-large-outlined-outline-width, 3px);
+    --toggle-shape-square: var(--md-comp-button-sizes-extra-large-container-shape-square, var(--md-sys-shape-corner-extra-large, 28px));
+    --toggle-shape-pressed: var(--md-comp-button-sizes-extra-large-pressed-container-shape, var(--md-sys-shape-corner-large, 16px));
+    --toggle-shape-selected: var(--md-sys-shape-corner-extra-large, 28px);
+    --toggle-label-font: var(--md-comp-button-sizes-extra-large-typography-font);
+    --toggle-label-size: var(--md-comp-button-sizes-extra-large-typography-size);
+    --toggle-label-weight: var(--md-comp-button-sizes-extra-large-typography-weight);
+    --toggle-label-line-height: var(--md-comp-button-sizes-extra-large-typography-line-height);
+    --toggle-label-tracking: var(--md-comp-button-sizes-extra-large-typography-tracking);
+}
+
+/* Rest shape and the selected morph target (the opposite shape). */
+.toggleButton.toggleRound {
+    --toggle-shape-rest: var(--yakad-shape-morph-expressive-control-rest, var(--md-comp-actions-toggle-button-shape, var(--md-sys-shape-corner-full, 999px)));
+    --toggle-shape-hover: var(--yakad-shape-morph-expressive-control-hover, var(--md-sys-shape-corner-large, 16px));
+    --toggle-shape-selected-rest: var(--yakad-shape-morph-expressive-control-selected, var(--toggle-shape-selected, var(--md-sys-shape-corner-large, 16px)));
+}
+.toggleButton.toggleSquare {
+    --toggle-shape-rest: var(--toggle-shape-square, var(--md-sys-shape-corner-large, 16px));
+    --toggle-shape-hover: var(--toggle-shape-selected, var(--md-sys-shape-corner-large, 16px));
+    --toggle-shape-selected-rest: var(--md-sys-shape-corner-full, 999px);
+}
+
+/* Variants: container/content colours for rest and selected. */
+.toggleButton.toggleStandard {
+    --toggle-container-color: var(--md-comp-actions-toggle-button-container-color, var(--md-sys-color-surface-container-low));
+    --toggle-content-color: var(--md-comp-actions-toggle-button-content-color, var(--md-sys-color-on-surface));
+    --toggle-selected-container-color: var(--md-comp-actions-toggle-button-selected-container-color, var(--md-sys-color-secondary-container));
+    --toggle-selected-content-color: var(--md-comp-actions-toggle-button-selected-content-color, var(--md-sys-color-on-secondary-container));
+    border-color: transparent;
+}
+.toggleButton.toggleOutlined {
+    --toggle-container-color: transparent;
+    --toggle-content-color: var(--md-sys-color-on-surface-variant);
+    --toggle-selected-container-color: var(--md-sys-color-inverse-surface);
+    --toggle-selected-content-color: var(--md-sys-color-inverse-on-surface);
+    border-color: var(--md-comp-actions-toggle-button-outline-color, var(--md-sys-color-outline-variant));
+}
+.toggleButton.filled {
+    --toggle-container-color: var(--md-sys-color-surface-container-highest);
+    --toggle-content-color: var(--md-sys-color-primary);
+    --toggle-selected-container-color: var(--md-sys-color-primary);
+    --toggle-selected-content-color: var(--md-sys-color-on-primary);
+    border-color: transparent;
+}
+
+/* Shape morphs: hover, pressed and selected override every corner. */
 .toggleButton:hover:not(:disabled) {
-    border-radius: var(--yakad-shape-morph-expressive-control-hover, var(--md-sys-shape-corner-large, 1rem));
-}
-
-.toggleButton:active:not(:disabled) {
-    border-radius: var(--yakad-shape-morph-expressive-control-pressed, var(--md-sys-shape-corner-medium, 12px));
+    --toggle-corner-start-start: var(--toggle-shape-hover);
+    --toggle-corner-start-end: var(--toggle-shape-hover);
+    --toggle-corner-end-start: var(--toggle-shape-hover);
+    --toggle-corner-end-end: var(--toggle-shape-hover);
 }
 
 .toggleButton[data-selected="true"] {
+    --toggle-corner-start-start: var(--toggle-shape-selected-rest);
+    --toggle-corner-start-end: var(--toggle-shape-selected-rest);
+    --toggle-corner-end-start: var(--toggle-shape-selected-rest);
+    --toggle-corner-end-end: var(--toggle-shape-selected-rest);
     border-color: transparent;
-    border-radius: var(--yakad-shape-morph-expressive-control-selected, var(--md-sys-shape-corner-large, 1rem));
-    background: var(--md-comp-actions-toggle-button-selected-container-color, var(--md-sys-color-secondary-container));
-    color: var(--md-comp-actions-toggle-button-selected-content-color, var(--md-sys-color-on-secondary-container));
+    background: var(--toggle-selected-container-color, var(--md-sys-color-secondary-container));
+    color: var(--toggle-selected-content-color, var(--md-sys-color-on-secondary-container));
 }
 
-.toggleButton.filled {
-    border-color: transparent;
+.toggleButton:active:not(:disabled) {
+    --toggle-corner-start-start: var(--toggle-shape-pressed, var(--yakad-shape-morph-expressive-control-pressed, var(--md-sys-shape-corner-medium, 12px)));
+    --toggle-corner-start-end: var(--toggle-shape-pressed, var(--yakad-shape-morph-expressive-control-pressed, var(--md-sys-shape-corner-medium, 12px)));
+    --toggle-corner-end-start: var(--toggle-shape-pressed, var(--yakad-shape-morph-expressive-control-pressed, var(--md-sys-shape-corner-medium, 12px)));
+    --toggle-corner-end-end: var(--toggle-shape-pressed, var(--yakad-shape-morph-expressive-control-pressed, var(--md-sys-shape-corner-medium, 12px)));
 }
 
-.toggleButton.extraSmall { min-block-size: 28px; padding-inline: 8px; font-size: var(--md-sys-typescale-label-medium-size, 12px); }
-.toggleButton.small { min-block-size: 32px; padding-inline: 12px; font-size: var(--md-sys-typescale-label-medium-size, 12px); }
-.toggleButton.large { min-block-size: 48px; padding-inline: 20px; }
-.toggleButton.extraLarge { min-block-size: 56px; padding-inline: 24px; }
-.toggleButton:focus-visible { z-index: 1; }
+.toggleButton:focus-visible {
+    z-index: 1;
+    outline: calc(var(--md-sys-state-focus-indicator-thickness, 3) * 1px) solid var(--md-sys-color-secondary);
+    outline-offset: calc(var(--md-sys-state-focus-indicator-outer-offset, 2) * 1px);
+}
+
 .toggleButton:disabled {
-    border-radius: var(--yakad-shape-morph-expressive-control-disabled, var(--md-sys-shape-corner-full, 999px));
+    --toggle-corner-start-start: var(--yakad-shape-morph-expressive-control-disabled, var(--toggle-shape-rest, var(--md-sys-shape-corner-full, 999px)));
+    --toggle-corner-start-end: var(--yakad-shape-morph-expressive-control-disabled, var(--toggle-shape-rest, var(--md-sys-shape-corner-full, 999px)));
+    --toggle-corner-end-start: var(--yakad-shape-morph-expressive-control-disabled, var(--toggle-shape-rest, var(--md-sys-shape-corner-full, 999px)));
+    --toggle-corner-end-end: var(--yakad-shape-morph-expressive-control-disabled, var(--toggle-shape-rest, var(--md-sys-shape-corner-full, 999px)));
     opacity: .38;
     cursor: not-allowed;
 }
 
-/* Floating action buttons */
+/* Connected group: inner corners small, outer corners full/square.
+ * These outrank the hover/pressed/selected corner morphs above, so
+ * only the selected morph below changes connected corners. */
+.toggleGroupConnected > .toggleButton {
+    --toggle-corner-start-start: var(--toggle-group-inner-radius);
+    --toggle-corner-start-end: var(--toggle-group-inner-radius);
+    --toggle-corner-end-start: var(--toggle-group-inner-radius);
+    --toggle-corner-end-end: var(--toggle-group-inner-radius);
+}
+
+.toggleGroupConnected:not(.toggleGroupVertical) > .toggleButton:first-child {
+    --toggle-corner-start-start: var(--toggle-group-outer-radius);
+    --toggle-corner-end-start: var(--toggle-group-outer-radius);
+}
+
+.toggleGroupConnected:not(.toggleGroupVertical) > .toggleButton:last-child {
+    --toggle-corner-start-end: var(--toggle-group-outer-radius);
+    --toggle-corner-end-end: var(--toggle-group-outer-radius);
+}
+
+.toggleGroupConnected.toggleGroupVertical > .toggleButton:first-child {
+    --toggle-corner-start-start: var(--toggle-group-outer-radius);
+    --toggle-corner-start-end: var(--toggle-group-outer-radius);
+}
+
+.toggleGroupConnected.toggleGroupVertical > .toggleButton:last-child {
+    --toggle-corner-end-start: var(--toggle-group-outer-radius);
+    --toggle-corner-end-end: var(--toggle-group-outer-radius);
+}
+
+/* Connected selected morph: every corner takes the outer shape. */
+.toggleGroupConnected > .toggleButton[data-selected="true"] {
+    --toggle-corner-start-start: var(--toggle-group-outer-radius);
+    --toggle-corner-start-end: var(--toggle-group-outer-radius);
+    --toggle-corner-end-start: var(--toggle-group-outer-radius);
+    --toggle-corner-end-end: var(--toggle-group-outer-radius);
+}
+
+/* Standard group: pressed/selected grows, neighbours compress. */
+.toggleGroupStandard:not(.toggleGroupVertical) > .toggleButton:is(:active:not(:disabled), [data-selected="true"]) {
+    z-index: 1;
+    transform: scaleX(1.06);
+}
+
+.toggleGroupStandard:not(.toggleGroupVertical):has(> .toggleButton:is(:active:not(:disabled), [data-selected="true"])) > .toggleButton:not(:is(:active:not(:disabled), [data-selected="true"])) {
+    transform: scaleX(0.97);
+}
+
+.toggleGroupStandard.toggleGroupVertical > .toggleButton:is(:active:not(:disabled), [data-selected="true"]) {
+    z-index: 1;
+    transform: scaleY(1.06);
+}
+
+.toggleGroupStandard.toggleGroupVertical:has(> .toggleButton:is(:active:not(:disabled), [data-selected="true"])) > .toggleButton:not(:is(:active:not(:disabled), [data-selected="true"])) {
+    transform: scaleY(0.97);
+}
+
+/* Touch target: XS/S toggles get an invisible hit area expanded to
+ * at least 48px, like Button. Not in a connected group, where the
+ * 2px gap would let it steal the neighbouring button's edge. */
+.toggleButton.extraSmall::after,
+.toggleButton.small::after {
+    position: absolute;
+    inset-block: calc((var(--toggle-height, 40px) - 48px) / 2);
+    inset-inline: min(0px, calc((100% - 48px) / 2));
+    content: "";
+}
+
+.toggleGroupConnected > .toggleButton::after {
+    content: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toggleButton::before {
+        transition: none;
+    }
+
+    .toggleGroupStandard > .toggleButton {
+        transform: none;
+    }
+}
+
+/* Floating action buttons: Material 3 Expressive sizes are small 40,
+   regular 56, medium 80, large 96, with corners 12/16/20/28. The
+   pressed state morphs the corner inward on the spatial spring. */
 .fab,
 .extendedFab {
+    --fab-corner: var(--md-comp-actions-fab-shape, var(--md-sys-shape-corner-large, 1rem));
+    --fab-icon-size: var(--md-comp-actions-fab-icon-size, 24px);
     position: relative;
     isolation: isolate;
     display: inline-flex;
@@ -71,7 +379,7 @@
     justify-content: center;
     gap: var(--yakad-spacing-small, 8px);
     border: 0;
-    border-radius: var(--md-comp-actions-fab-shape, var(--md-sys-shape-corner-large, 1rem));
+    border-radius: var(--fab-corner);
     background: var(--fab-container-color, var(--md-comp-actions-fab-primary-container-color, var(--md-sys-color-primary-container)));
     color: var(--fab-content-color, var(--md-comp-actions-fab-primary-content-color, var(--md-sys-color-on-primary-container)));
     box-shadow: var(--md-comp-actions-fab-elevation, var(--md-sys-elevation-level3, 0 6px 12px rgb(0 0 0 / 16%)));
@@ -94,8 +402,6 @@
     transition: opacity var(--md-sys-motion-duration-short3, 150ms) var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
 }
 
-.fab:hover:not(:disabled),
-.extendedFab:hover:not(:disabled) { border-radius: var(--yakad-shape-morph-expressive-control-hover, var(--md-sys-shape-corner-large, 1rem)); }
 .fab:hover:not(:disabled)::before,
 .extendedFab:hover:not(:disabled)::before { opacity: var(--md-sys-state-hover-state-layer-opacity, .08); }
 .fab:focus-visible,
@@ -107,8 +413,13 @@
 .extendedFab:focus-visible::before { opacity: var(--md-sys-state-focus-state-layer-opacity, 0.1); }
 .fab:active:not(:disabled)::before,
 .extendedFab:active:not(:disabled)::before { opacity: var(--md-sys-state-pressed-state-layer-opacity, 0.1); }
+/* Pressed morph: corner pulls in toward the next-smaller shape step. */
 .fab:active:not(:disabled),
-.extendedFab:active:not(:disabled) { border-radius: var(--yakad-shape-morph-expressive-control-pressed, var(--md-sys-shape-corner-medium, 12px)); box-shadow: var(--md-sys-elevation-level1, 0 1px 3px rgb(0 0 0 / 18%)); }
+.extendedFab:active:not(:disabled) {
+    border-radius: calc(var(--fab-corner) * 0.65);
+    box-shadow: var(--md-sys-elevation-level1, 0 1px 3px rgb(0 0 0 / 18%));
+    transform: scale(0.97);
+}
 .fab:disabled,
 .extendedFab:disabled { opacity: .38; cursor: not-allowed; box-shadow: none; }
 
@@ -133,31 +444,231 @@
     --fab-content-color: var(--md-comp-actions-fab-tertiary-content-color, var(--md-sys-color-on-tertiary-container));
 }
 
-.fab { inline-size: var(--fab-size, var(--md-comp-actions-fab-medium-size, 56px)); block-size: var(--fab-size, var(--md-comp-actions-fab-medium-size, 56px)); padding: 0; }
-.fab.small { --fab-size: var(--md-comp-actions-fab-small-size, 40px); }
-.fab.medium { --fab-size: var(--md-comp-actions-fab-medium-size, 56px); }
-.fab.large { --fab-size: var(--md-comp-actions-fab-large-size, 96px); }
-.fabIcon { display: inline-flex; inline-size: var(--md-comp-actions-fab-icon-size, 24px); block-size: var(--md-comp-actions-fab-icon-size, 24px); align-items: center; justify-content: center; }
+.fab { inline-size: var(--fab-size, var(--md-comp-actions-fab-regular-size, 56px)); block-size: var(--fab-size, var(--md-comp-actions-fab-regular-size, 56px)); padding: 0; }
+.fab.small {
+    --fab-size: var(--md-comp-actions-fab-small-size, 40px);
+    --fab-corner: var(--md-comp-actions-fab-small-corner, 12px);
+    --fab-icon-size: var(--md-comp-actions-fab-small-icon-size, 24px);
+}
+.fab.regular {
+    --fab-size: var(--md-comp-actions-fab-regular-size, 56px);
+    --fab-corner: var(--md-comp-actions-fab-regular-corner, 16px);
+    --fab-icon-size: var(--md-comp-actions-fab-regular-icon-size, 24px);
+}
+.fab.medium {
+    --fab-size: var(--md-comp-actions-fab-medium-size, 80px);
+    --fab-corner: var(--md-comp-actions-fab-medium-corner, 20px);
+    --fab-icon-size: var(--md-comp-actions-fab-medium-icon-size, 28px);
+}
+.fab.large {
+    --fab-size: var(--md-comp-actions-fab-large-size, 96px);
+    --fab-corner: var(--md-comp-actions-fab-large-corner, 28px);
+    --fab-icon-size: var(--md-comp-actions-fab-large-icon-size, 36px);
+}
+.fabIcon { display: inline-flex; inline-size: var(--fab-icon-size); block-size: var(--fab-icon-size); align-items: center; justify-content: center; }
 .fabIcon :global(svg) { inline-size: 100%; block-size: 100%; }
-.fab.large .fabIcon { inline-size: 36px; block-size: 36px; }
 
-.extendedFab { min-block-size: var(--md-comp-actions-fab-extended-height, 56px); padding-inline: var(--md-comp-actions-fab-extended-padding-inline, 20px); }
-.extendedFab.large { min-block-size: 64px; padding-inline: 24px; }
-.extendedFab .fabIcon { inline-size: 24px; block-size: 24px; }
+/* Extended FAB: small 56 / medium 80 / large 96 tall, icons 24/28/36,
+   type label-large / title-medium / headline-small. */
+.extendedFab {
+    min-block-size: var(--md-comp-actions-fab-extended-height, 56px);
+    padding-inline: var(--md-comp-actions-fab-extended-padding-inline, 20px);
+}
+.extendedFab.extendedSmall {
+    --fab-corner: var(--md-comp-actions-fab-extended-small-corner, 16px);
+    --fab-icon-size: var(--md-comp-actions-fab-extended-small-icon-size, 24px);
+    min-block-size: var(--md-comp-actions-fab-extended-small-height, var(--md-comp-actions-fab-extended-height, 56px));
+    padding-inline: var(--md-comp-actions-fab-extended-small-padding-inline, var(--md-comp-actions-fab-extended-padding-inline, 20px));
+    gap: var(--yakad-spacing-small, 8px);
+    font: var(--md-sys-typescale-label-large-font); letter-spacing: var(--md-sys-typescale-label-large-tracking);
+}
+.extendedFab.extendedMedium {
+    --fab-corner: var(--md-comp-actions-fab-extended-medium-corner, 20px);
+    --fab-icon-size: var(--md-comp-actions-fab-extended-medium-icon-size, 28px);
+    min-block-size: var(--md-comp-actions-fab-extended-medium-height, 80px);
+    padding-inline: var(--md-comp-actions-fab-extended-medium-padding-inline, 24px);
+    gap: 12px;
+    font: var(--md-sys-typescale-title-medium-font); letter-spacing: var(--md-sys-typescale-title-medium-tracking);
+}
+.extendedFab.extendedLarge {
+    --fab-corner: var(--md-comp-actions-fab-extended-large-corner, 28px);
+    --fab-icon-size: var(--md-comp-actions-fab-extended-large-icon-size, 36px);
+    min-block-size: var(--md-comp-actions-fab-extended-large-height, 96px);
+    padding-inline: var(--md-comp-actions-fab-extended-large-padding-inline, 32px);
+    gap: 16px;
+    font: var(--md-sys-typescale-headline-small-font); letter-spacing: var(--md-sys-typescale-headline-small-tracking);
+}
+.extendedFabLabel { white-space: nowrap; }
 
-/* Split button: two halves separated by a 2px gap. No overflow clipping on
-   the wrapper, so each half's focus ring paints in full; the halves carry
-   their own corners (outer: full/square per shape, inner: by size). */
+/* FAB menu: pill actions stacked above the toggle FAB. The stack is
+   anchored to the toggle's inline-end edge (start with data-align),
+   springs in nearest-first, and the toggle icon morphs to a close
+   glyph while its container rounds to a pill. */
+.fabMenu {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+.fabMenu[data-align="start"] { align-items: flex-start; }
+.fabMenuScrim {
+    position: fixed;
+    z-index: 0;
+    inset: 0;
+    background: var(--md-comp-actions-fab-menu-scrim-color, var(--md-sys-color-scrim));
+    opacity: 0.32;
+}
+.fabMenuItems {
+    position: absolute;
+    z-index: 1;
+    inset-block-end: calc(100% + var(--md-comp-actions-fab-menu-offset, 16px));
+    inset-inline-end: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--md-comp-actions-fab-menu-item-gap, 8px);
+    visibility: hidden;
+    transition: visibility 0s linear var(--yakad-motion-spring-spatial-duration, 500ms);
+}
+.fabMenu[data-align="start"] .fabMenuItems {
+    inset-inline: 0 auto;
+    align-items: flex-start;
+}
+.fabMenuItems[data-state="open"] {
+    visibility: visible;
+    transition-delay: 0s;
+}
+.fabMenuItem {
+    display: inline-flex;
+    min-block-size: var(--md-comp-actions-fab-menu-item-height, 56px);
+    align-items: center;
+    gap: 12px;
+    padding-inline: var(--md-comp-actions-fab-menu-item-padding-inline, 20px);
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-full, 999px);
+    background: var(--md-comp-actions-fab-menu-item-container-color, var(--md-sys-color-secondary-container));
+    color: var(--md-comp-actions-fab-menu-item-content-color, var(--md-sys-color-on-secondary-container));
+    box-shadow: var(--md-sys-elevation-level2, 0 3px 8px rgb(0 0 0 / 18%));
+    font: var(--md-sys-typescale-label-large-font); letter-spacing: var(--md-sys-typescale-label-large-tracking);
+    white-space: nowrap;
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(16px) scale(0.8);
+    transform-origin: bottom center;
+    pointer-events: none;
+    transition:
+        opacity var(--md-sys-motion-duration-short3, 150ms) var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
+        transform var(--yakad-motion-spring-spatial-duration, 500ms) var(--yakad-motion-spring-spatial-easing, var(--md-sys-motion-easing-emphasized)),
+        border-radius var(--yakad-motion-spring-spatial-duration, 500ms) var(--yakad-motion-spring-spatial-easing, var(--md-sys-motion-easing-emphasized));
+    transition-delay: 0s;
+}
+.fabMenuItems[data-state="open"] .fabMenuItem {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+    transition-delay: var(--fab-menu-item-delay, 0ms);
+}
+.fabMenuItem:hover:not(:disabled) { filter: brightness(1.04); }
+.fabMenuItem:active:not(:disabled) { border-radius: var(--md-sys-shape-corner-large, 1rem); }
+.fabMenuItem:focus-visible {
+    outline: calc(var(--md-sys-state-focus-indicator-thickness, 3) * 1px) solid var(--md-sys-color-secondary);
+    outline-offset: calc(var(--md-sys-state-focus-indicator-outer-offset, 2) * 1px);
+}
+.fabMenuItem:disabled { opacity: .38; cursor: not-allowed; }
+.fabMenuItems[data-state="open"] .fabMenuItem:disabled { opacity: .38; }
+.fabMenuItemLabel { display: inline-flex; align-items: center; }
+.fabMenuItemIcon { display: inline-flex; inline-size: 24px; block-size: 24px; align-items: center; justify-content: center; }
+.fabMenuItemIcon :global(svg) { inline-size: 100%; block-size: 100%; }
+
+.fabMenuToggle { z-index: 1; }
+.fabMenuToggle[data-state="open"] { border-radius: var(--md-sys-shape-corner-full, 999px); }
+.fabMenuToggleIcons {
+    position: relative;
+    display: inline-flex;
+    inline-size: 100%;
+    block-size: 100%;
+    align-items: center;
+    justify-content: center;
+}
+.fabMenuToggleIcon,
+.fabMenuToggleCloseIcon {
+    position: absolute;
+    inset: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition:
+        opacity var(--md-sys-motion-duration-short3, 150ms) var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
+        transform var(--yakad-motion-spring-spatial-duration, 500ms) var(--yakad-motion-spring-spatial-easing, var(--md-sys-motion-easing-emphasized));
+}
+.fabMenuToggleIcon :global(svg),
+.fabMenuToggleCloseIcon :global(svg) { inline-size: 100%; block-size: 100%; }
+.fabMenuToggleCloseIcon { opacity: 0; transform: rotate(-90deg) scale(0.6); }
+.fabMenuToggle[data-state="open"] .fabMenuToggleIcon { opacity: 0; transform: rotate(90deg) scale(0.6); }
+.fabMenuToggle[data-state="open"] .fabMenuToggleCloseIcon { opacity: 1; transform: rotate(0deg) scale(1); }
+
+/* Split button: two halves separated by a 2px gap. No overflow clipping
+   on the wrapper, so each half's focus ring paints in full; the halves
+   carry their own corners (outer: full/square per shape, inner: by
+   size). Material 3 Expressive morph: the inner corners widen on
+   hover, widen further while pressed, and open fully when the menu is
+   open so the trailing half becomes a pill; the chevron rotates 180°.
+   Trailing widths are 48/48/56/96/136 and chevrons 22/22/26/38/50
+   across extraSmall/small/medium/large/extraLarge. */
 .splitButton {
     --split-inner-radius: 4px;
+    --split-inner-radius-hover: 10px;
+    --split-inner-radius-pressed: 16px;
+    --split-inner-radius-open: 28px;
+    --split-inner-current: var(--split-inner-radius);
+    --split-trigger-width: var(--md-comp-actions-split-button-trigger-width, 48px);
+    --split-chevron-size: 26px;
     --split-outer-radius: var(--md-comp-actions-split-button-shape, var(--md-sys-shape-corner-full, 999px));
     display: inline-flex;
     align-items: stretch;
     gap: 2px;
 }
 
-.splitButton.splitLarge { --split-inner-radius: 8px; }
-.splitButton.splitExtraLarge { --split-inner-radius: 12px; }
+.splitButton.splitExtraSmall {
+    --split-trigger-width: var(--md-comp-actions-split-button-extra-small-trigger-width, var(--md-comp-actions-split-button-trigger-width, 48px));
+    --split-chevron-size: var(--md-comp-actions-split-button-extra-small-chevron-size, 22px);
+    --split-inner-radius: var(--md-comp-actions-split-button-extra-small-inner-radius, 4px);
+    --split-inner-radius-hover: var(--md-comp-actions-split-button-extra-small-inner-radius-hover, 8px);
+    --split-inner-radius-pressed: var(--md-comp-actions-split-button-extra-small-inner-radius-pressed, 12px);
+    --split-inner-radius-open: var(--md-comp-actions-split-button-extra-small-inner-radius-open, 16px);
+}
+.splitButton.splitSmall {
+    --split-trigger-width: var(--md-comp-actions-split-button-small-trigger-width, var(--md-comp-actions-split-button-trigger-width, 48px));
+    --split-chevron-size: var(--md-comp-actions-split-button-small-chevron-size, 22px);
+    --split-inner-radius: var(--md-comp-actions-split-button-small-inner-radius, 4px);
+    --split-inner-radius-hover: var(--md-comp-actions-split-button-small-inner-radius-hover, 8px);
+    --split-inner-radius-pressed: var(--md-comp-actions-split-button-small-inner-radius-pressed, 14px);
+    --split-inner-radius-open: var(--md-comp-actions-split-button-small-inner-radius-open, 20px);
+}
+.splitButton.splitMedium {
+    --split-trigger-width: var(--md-comp-actions-split-button-medium-trigger-width, 56px);
+    --split-chevron-size: var(--md-comp-actions-split-button-medium-chevron-size, 26px);
+    --split-inner-radius: var(--md-comp-actions-split-button-medium-inner-radius, 4px);
+    --split-inner-radius-hover: var(--md-comp-actions-split-button-medium-inner-radius-hover, 10px);
+    --split-inner-radius-pressed: var(--md-comp-actions-split-button-medium-inner-radius-pressed, 16px);
+    --split-inner-radius-open: var(--md-comp-actions-split-button-medium-inner-radius-open, 28px);
+}
+.splitButton.splitLarge {
+    --split-trigger-width: var(--md-comp-actions-split-button-large-trigger-width, 96px);
+    --split-chevron-size: var(--md-comp-actions-split-button-large-chevron-size, 38px);
+    --split-inner-radius: var(--md-comp-actions-split-button-large-inner-radius, 8px);
+    --split-inner-radius-hover: var(--md-comp-actions-split-button-large-inner-radius-hover, 16px);
+    --split-inner-radius-pressed: var(--md-comp-actions-split-button-large-inner-radius-pressed, 24px);
+    --split-inner-radius-open: var(--md-comp-actions-split-button-large-inner-radius-open, 48px);
+}
+.splitButton.splitExtraLarge {
+    --split-trigger-width: var(--md-comp-actions-split-button-extra-large-trigger-width, 136px);
+    --split-chevron-size: var(--md-comp-actions-split-button-extra-large-chevron-size, 50px);
+    --split-inner-radius: var(--md-comp-actions-split-button-extra-large-inner-radius, 12px);
+    --split-inner-radius-hover: var(--md-comp-actions-split-button-extra-large-inner-radius-hover, 20px);
+    --split-inner-radius-pressed: var(--md-comp-actions-split-button-extra-large-inner-radius-pressed, 32px);
+    --split-inner-radius-open: var(--md-comp-actions-split-button-extra-large-inner-radius-open, 68px);
+}
 
 /* Square outer corners follow Button's per-size square container shape. */
 .splitButton.splitSquare.splitExtraSmall { --split-outer-radius: var(--md-comp-button-sizes-extra-small-container-shape-square, 12px); }
@@ -166,47 +677,128 @@
 .splitButton.splitSquare.splitLarge { --split-outer-radius: var(--md-comp-button-sizes-large-container-shape-square, 28px); }
 .splitButton.splitSquare.splitExtraLarge { --split-outer-radius: var(--md-comp-button-sizes-extra-large-container-shape-square, 28px); }
 
+/* Inner-corner morph states, widest last so open wins over hover/press. */
+.splitButton:has(> .splitActionButton:hover:not(:disabled)),
+.splitButton:has(.splitMenuTrigger:hover:not(:disabled)) {
+    --split-inner-current: var(--split-inner-radius-hover);
+}
+.splitButton:has(> .splitActionButton:active:not(:disabled)),
+.splitButton:has(.splitMenuTrigger:active:not(:disabled)) {
+    --split-inner-current: var(--split-inner-radius-pressed);
+}
+.splitButton[data-state="open"],
+.splitButton:has(.splitMenuTrigger[aria-expanded="true"]) {
+    --split-inner-current: var(--split-inner-radius-open);
+}
+
 /* The action half keeps Button's outer (start) corners for the shape; only
-   its inner (end) corners shrink. !important holds them against Button's
+   its inner (end) corners morph. !important holds them against Button's
    pressed-state radius morph. */
 .splitActionButton {
-    border-start-end-radius: var(--split-inner-radius) !important;
-    border-end-end-radius: var(--split-inner-radius) !important;
+    border-start-end-radius: var(--split-inner-current) !important;
+    border-end-end-radius: var(--split-inner-current) !important;
 }
 .splitMenuTrigger {
     position: relative;
+    isolation: isolate;
     display: inline-flex;
-    min-inline-size: var(--md-comp-actions-split-button-trigger-width, 48px);
+    inline-size: var(--split-trigger-width);
+    min-inline-size: var(--split-trigger-width);
+    flex: 0 0 auto;
     align-items: center;
     justify-content: center;
     border: 0;
-    border-start-start-radius: var(--split-inner-radius);
-    border-end-start-radius: var(--split-inner-radius);
+    border-start-start-radius: var(--split-inner-current);
+    border-end-start-radius: var(--split-inner-current);
     border-start-end-radius: var(--split-outer-radius);
     border-end-end-radius: var(--split-outer-radius);
     background: var(--md-sys-color-primary);
     color: var(--md-sys-color-on-primary);
     font: inherit;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+        background-color var(--md-sys-motion-duration-short3, 150ms) var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
+        border-radius var(--yakad-motion-spring-spatial-duration, 500ms) var(--yakad-motion-spring-spatial-easing, var(--md-sys-motion-easing-emphasized));
+}
+.splitMenuTrigger::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    background: currentColor;
+    content: "";
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--md-sys-motion-duration-short3, 150ms) var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+.splitMenuTrigger:hover:not(:disabled)::before { opacity: var(--md-sys-state-hover-state-layer-opacity, .08); }
+.splitMenuTrigger:focus-visible::before { opacity: var(--md-sys-state-focus-state-layer-opacity, 0.1); }
+.splitMenuTrigger:active:not(:disabled)::before { opacity: var(--md-sys-state-pressed-state-layer-opacity, 0.1); }
+.splitChevron {
+    inline-size: var(--split-chevron-size);
+    block-size: var(--split-chevron-size);
+    flex: 0 0 auto;
+    transition: transform var(--yakad-motion-spring-spatial-duration, 500ms) var(--yakad-motion-spring-spatial-easing, var(--md-sys-motion-easing-emphasized));
+}
+.splitButton[data-state="open"] .splitChevron,
+.splitMenuTrigger[aria-expanded="true"] .splitChevron,
+.splitMenuTrigger[data-state="open"] .splitChevron {
+    transform: rotate(180deg);
 }
 .splitActionButton:focus-visible,
 .splitMenuTrigger:focus-visible { z-index: 1; }
 .splitMenuTrigger:disabled { opacity: .38; cursor: not-allowed; }
 
-/* Toolbars */
+/* Toolbars (Material 3 Expressive): 64px container; floating is a pill at
+   elevation 3, docked is a full-width bar at elevation 0. The standard
+   color scheme is surface-container/on-surface; vibrant is
+   primary-container/on-primary-container. */
 .toolbar {
+    box-sizing: border-box;
     display: inline-flex;
     max-inline-size: 100%;
+    min-block-size: 64px;
     align-items: center;
     gap: var(--md-comp-actions-toolbar-gap, 8px);
-    padding: var(--md-comp-actions-toolbar-padding, 8px);
-    border-radius: var(--md-comp-actions-toolbar-shape, var(--md-sys-shape-corner-large, 1rem));
+    padding-block: 12px;
+    padding-inline: var(--md-comp-actions-toolbar-padding, 8px);
+    border-radius: var(--md-comp-actions-toolbar-shape, var(--md-sys-shape-corner-full, 999px));
     background: var(--md-comp-actions-toolbar-container-color, var(--md-sys-color-surface-container));
     color: var(--md-comp-actions-toolbar-content-color, var(--md-sys-color-on-surface));
 }
-.toolbar[aria-orientation="vertical"] { flex-direction: column; }
-.toolbar.floating { box-shadow: var(--md-comp-actions-toolbar-elevation, var(--md-sys-elevation-level2)); }
-.toolbar.docked { inline-size: 100%; justify-content: space-between; border-radius: 0; border-block-start: 1px solid var(--md-sys-color-outline-variant); }
+.toolbar[aria-orientation="vertical"] {
+    flex-direction: column;
+    min-inline-size: 64px;
+    min-block-size: 0;
+    padding-block: 16px;
+    padding-inline: 12px;
+}
+.toolbar.floating {
+    border-radius: var(--md-comp-actions-toolbar-shape, var(--md-sys-shape-corner-full, 999px));
+    box-shadow: var(--md-comp-actions-toolbar-elevation, var(--md-sys-elevation-level3, 0 6px 12px rgb(0 0 0 / 16%)));
+}
+.toolbar.docked {
+    display: flex;
+    inline-size: 100%;
+    justify-content: space-between;
+    padding-inline: 16px;
+    border-radius: 0;
+    border-block-start: 1px solid var(--md-sys-color-outline-variant);
+    box-shadow: var(--md-sys-elevation-level0, none);
+}
+.toolbar.docked[aria-orientation="vertical"] {
+    inline-size: auto;
+    block-size: 100%;
+    padding-block: 16px;
+    padding-inline: 12px;
+    border-block-start: 0;
+    border-inline-end: 1px solid var(--md-sys-color-outline-variant);
+}
+.toolbar.vibrant {
+    background: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+}
 .toolbarGroup { display: inline-flex; align-items: center; gap: var(--yakad-spacing-extra-small, 4px); }
 .toolbar[aria-orientation="vertical"] .toolbarGroup { flex-direction: column; }
 .toolbarButton {
@@ -225,12 +817,22 @@
 }
 .toolbarButton,
 .splitMenuTrigger { position: relative; }
+.toolbarButton:hover:not(:disabled) { background: color-mix(in srgb, currentColor calc(var(--md-sys-state-hover-state-layer-opacity, 0.08) * 100%), transparent); }
+.toolbarButton:focus-visible { background: color-mix(in srgb, currentColor calc(var(--md-sys-state-focus-state-layer-opacity, 0.12) * 100%), transparent); }
+.toolbarButton:active:not(:disabled) { background: color-mix(in srgb, currentColor calc(var(--md-sys-state-pressed-state-layer-opacity, 0.12) * 100%), transparent); }
 .toolbarButton[aria-pressed="true"] {
     background: var(--md-sys-color-secondary-container);
     color: var(--md-sys-color-on-secondary-container);
 }
+/* On the vibrant container a secondary-container selected state would
+   disappear into the primary-container, so selection steps up to primary. */
+.toolbar.vibrant .toolbarButton[aria-pressed="true"] {
+    background: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+}
 .toolbarButton:disabled { opacity: .38; cursor: not-allowed; }
 @media (forced-colors: active) {
+    .toolbar { border: 1px solid ButtonText; }
     .toolbarButton[aria-pressed="true"] {
         forced-color-adjust: none;
         background: Highlight;
@@ -243,13 +845,22 @@
     .fab,
     .extendedFab,
     .fab::before,
-    .extendedFab::before { transition: none; }
+    .extendedFab::before,
+    .fabMenuItem,
+    .fabMenuItems,
+    .fabMenuToggleIcon,
+    .fabMenuToggleCloseIcon,
+    .splitMenuTrigger,
+    .splitMenuTrigger::before,
+    .splitChevron { transition: none; }
+    .fabMenuItem { transform: none; }
 }
 
 @media (forced-colors: active) {
     .toggleButton,
     .fab,
     .extendedFab,
+    .fabMenuItem,
     .splitMenuTrigger,
     .toolbarButton { border: 1px solid ButtonText; }
 }
