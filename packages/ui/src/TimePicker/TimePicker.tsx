@@ -34,6 +34,8 @@ export interface TimePickerProps {
     pmLabel?: string;
     cancelLabel?: string;
     confirmLabel?: string;
+    /** Supporting label above the headline in the popover (M3 "Select time"). */
+    selectTimeLabel?: string;
     className?: string;
 }
 
@@ -47,6 +49,60 @@ const resolveDraft = (draft: string, fallback: number, min: number, max: number)
     const parsed = Number(draft);
     if (!Number.isFinite(parsed)) return fallback;
     return Math.min(max, Math.max(min, Math.trunc(parsed)));
+};
+
+/**
+ * M3 AM/PM selector: a vertical segmented control (not a native select).
+ * Radiogroup pattern: one tab stop, arrows move focus and selection.
+ */
+const PeriodSegmented = (props: {
+    period: "AM" | "PM";
+    onPeriodChange: (period: "AM" | "PM") => void;
+    amLabel: string;
+    pmLabel: string;
+    ariaLabel?: string;
+    ariaLabelledBy?: string;
+}) => {
+    const { period, onPeriodChange, amLabel, pmLabel, ariaLabel, ariaLabelledBy } = props;
+    const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+        if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+        event.preventDefault();
+        const next = event.key === "Home" ? "AM"
+            : event.key === "End" ? "PM"
+                : period === "AM" ? "PM" : "AM";
+        onPeriodChange(next);
+        event.currentTarget
+            .closest("[data-period-group]")
+            ?.querySelector<HTMLButtonElement>(`[data-period="${next}"]`)
+            ?.focus();
+    };
+    return (
+        <div
+            className={styles.timePeriodSegmented}
+            role="radiogroup"
+            data-period-group=""
+            aria-label={ariaLabel}
+            aria-labelledby={ariaLabelledBy}
+        >
+            {(["AM", "PM"] as const).map((option) => (
+                <button
+                    key={option}
+                    type="button"
+                    role="radio"
+                    aria-checked={period === option}
+                    tabIndex={period === option ? 0 : -1}
+                    data-yakad-state=""
+                    data-period={option}
+                    data-selected={period === option ? "true" : "false"}
+                    className={styles.timePeriodButton}
+                    onClick={() => onPeriodChange(option)}
+                    onKeyDown={handleKeyDown}
+                >
+                    {option === "AM" ? amLabel : pmLabel}
+                </button>
+            ))}
+        </div>
+    );
 };
 
 const TimePicker = (props: TimePickerProps) => {
@@ -75,7 +131,8 @@ const TimePicker = (props: TimePickerProps) => {
         amLabel = "AM",
         pmLabel = "PM",
         cancelLabel = "Cancel",
-        confirmLabel = "Done",
+        confirmLabel = "OK",
+        selectTimeLabel = "Select time",
         className,
     } = props;
     // Controlled iff the caller passed `value` at all, so a controlled
@@ -276,6 +333,7 @@ const TimePicker = (props: TimePickerProps) => {
                 </PopoverPrimitive.Trigger>
                 <PopoverPrimitive.Portal>
                     <PopoverPrimitive.Content className={styles.timeContent} sideOffset={6} align="start" role="dialog" aria-label={typeof label === "string" ? label : "Choose time"}>
+                        <span className={styles.timeSupportingLabel}>{selectTimeLabel}</span>
                         {mode === "dial" ? (
                             <div className={styles.timeDialPicker}>
                                 <div className={styles.timeDialHeader} role="group" aria-label={`${hourLabel} / ${minuteLabel}`}>
@@ -287,10 +345,13 @@ const TimePicker = (props: TimePickerProps) => {
                                         {displayMinute}
                                     </button>
                                     {format === "12h" && (
-                                        <select aria-label={periodLabel} className={styles.timePeriod} value={period} onChange={(event) => setPeriod(event.currentTarget.value as "AM" | "PM")}>
-                                            <option value="AM">{amLabel}</option>
-                                            <option value="PM">{pmLabel}</option>
-                                        </select>
+                                        <PeriodSegmented
+                                            period={period}
+                                            onPeriodChange={setPeriod}
+                                            amLabel={amLabel}
+                                            pmLabel={pmLabel}
+                                            ariaLabel={periodLabel}
+                                        />
                                     )}
                                 </div>
                                 <div ref={dialRef} className={styles.timeDial} role="radiogroup" aria-label={view === "hours" ? hourLabel : minuteLabel}>
@@ -369,18 +430,21 @@ const TimePicker = (props: TimePickerProps) => {
                                 </div>
                                 {format === "12h" && (
                                     <div className={styles.timeUnit}>
-                                        <label htmlFor={`${controlId}-period`}>{periodLabel}</label>
-                                        <select id={`${controlId}-period`} className={styles.timePeriod} value={period} onChange={(event) => setPeriod(event.currentTarget.value as "AM" | "PM")}>
-                                            <option value="AM">{amLabel}</option>
-                                            <option value="PM">{pmLabel}</option>
-                                        </select>
+                                        <span id={`${controlId}-period-label`}>{periodLabel}</span>
+                                        <PeriodSegmented
+                                            period={period}
+                                            onPeriodChange={setPeriod}
+                                            amLabel={amLabel}
+                                            pmLabel={pmLabel}
+                                            ariaLabelledBy={`${controlId}-period-label`}
+                                        />
                                     </div>
                                 )}
                             </div>
                         )}
                         <div className={styles.timeActions}>
-                            <button type="button" className={`${styles.timeAction} ${styles.timeActionSecondary}`} onClick={() => setOpen(false)}>{cancelLabel}</button>
-                            <button type="button" className={styles.timeAction} onClick={commit}>{confirmLabel}</button>
+                            <button type="button" data-yakad-state="" className={styles.timeAction} onClick={() => setOpen(false)}>{cancelLabel}</button>
+                            <button type="button" data-yakad-state="" className={styles.timeAction} onClick={commit}>{confirmLabel}</button>
                         </div>
                     </PopoverPrimitive.Content>
                 </PopoverPrimitive.Portal>

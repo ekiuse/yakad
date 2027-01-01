@@ -37,6 +37,8 @@ export type AppBarProps = Omit<
 > &
     VariantProps<typeof appBarVariants> & {
         headline: ReactNode;
+        /** Secondary line under the headline (on-surface-variant). */
+        subtitle?: ReactNode;
         leading?: ReactNode;
         actions?: ReactNode;
         /** Track scroll position on the window or a scrollable element. */
@@ -53,6 +55,7 @@ const AppBar = forwardRef<HTMLElement, AppBarProps>(
             variant = "small",
             scrolled,
             headline,
+            subtitle,
             leading,
             actions,
             trackScroll = false,
@@ -68,6 +71,13 @@ const AppBar = forwardRef<HTMLElement, AppBarProps>(
         const isExpanded =
             currentVariant === "medium" || currentVariant === "large";
         const isScrolled = scrolled ?? (trackScroll && trackedScroll);
+
+        const heading = (
+            <div className={styles.heading}>
+                <div className={styles.headline}>{headline}</div>
+                {subtitle && <div className={styles.subtitle}>{subtitle}</div>}
+            </div>
+        );
 
         useEffect(() => {
             if (!trackScroll || typeof window === "undefined") return;
@@ -94,6 +104,7 @@ const AppBar = forwardRef<HTMLElement, AppBarProps>(
         return (
             <header
                 ref={ref}
+                data-variant={currentVariant}
                 data-scrolled={isScrolled ? "true" : "false"}
                 className={[
                     appBarVariants({
@@ -109,20 +120,12 @@ const AppBar = forwardRef<HTMLElement, AppBarProps>(
                 <div className={styles.topRow}>
                     <div className={styles.leading}>{leading}</div>
 
-                    {!isExpanded && (
-                        <div className={styles.headline}>
-                            {headline}
-                        </div>
-                    )}
+                    {!isExpanded && heading}
 
                     <div className={styles.actions}>{actions}</div>
                 </div>
 
-                {isExpanded && (
-                    <div className={styles.headline}>
-                        {headline}
-                    </div>
-                )}
+                {isExpanded && heading}
             </header>
         );
     }

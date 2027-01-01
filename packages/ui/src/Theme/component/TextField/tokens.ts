@@ -160,6 +160,10 @@ export const outlinedTextFieldTokens = {
         disabledOpacity: 0.38,
         errorColor: "var(--md-sys-color-error)",
         errorFocusedColor: "var(--md-sys-color-error)",
+        // Painted behind the floated label so it masks the outline and
+        // forms the notch; override when the field sits on a container
+        // colour other than the default surface.
+        background: "var(--md-sys-color-surface)",
     },
 
     supporting: {

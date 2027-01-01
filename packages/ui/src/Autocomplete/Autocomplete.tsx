@@ -17,10 +17,27 @@ export interface AutocompleteOption {
     disabled?: boolean;
 }
 
+/** M3 text-field variant for the input, as on `TextField`. */
+export type AutocompleteFieldVariant = "filled" | "outlined";
+
 export interface AutocompleteProps {
     id?: string;
     name?: string;
+    /**
+     * Outlined (default, preserving the previous outlined input, now with
+     * the spec transparent container) or filled (surface-container-highest
+     * with a bottom indicator).
+     */
+    variant?: AutocompleteFieldVariant;
+    /** Floating label rendered inside the field. */
     label?: ReactNode;
+    /** Shown under the field; replaced by `errorText` while in error. */
+    supportingText?: ReactNode;
+    /** Error message shown in place of `supportingText` while in error. */
+    errorText?: ReactNode;
+    leadingIcon?: ReactNode;
+    /** Trailing slot; defaults to a dropdown chevron, `null` hides it. */
+    trailingIcon?: ReactNode;
     ariaLabel?: string;
     options: AutocompleteOption[];
     value?: string;
@@ -50,7 +67,12 @@ const Autocomplete = (props: AutocompleteProps) => {
     const {
         id,
         name,
+        variant = "outlined",
         label,
+        supportingText,
+        errorText,
+        leadingIcon,
+        trailingIcon,
         ariaLabel = "Choose an option",
         options,
         value,
@@ -120,6 +142,16 @@ const Autocomplete = (props: AutocompleteProps) => {
     const inputRef = useRef<HTMLInputElement>(null);
     const invalid = Boolean(error) || ariaInvalid === true || ariaInvalid === "true";
     const accessibleLabel = typeof label === "string" || typeof label === "number" ? String(label) : ariaLabel;
+    const supportingContent = invalid && errorText !== undefined ? errorText : supportingText;
+    const hasSupportingText =
+        supportingContent !== undefined &&
+        supportingContent !== null &&
+        supportingContent !== false;
+    const supportingTextId = `${controlId}-supporting-text`;
+    const describedBy =
+        [ariaDescribedBy, hasSupportingText ? supportingTextId : undefined]
+            .filter(Boolean)
+            .join(" ") || undefined;
 
     // A new raw value (parent applied a change, or an option was chosen)
     // supersedes any earlier invalidation.
@@ -269,61 +301,115 @@ const Autocomplete = (props: AutocompleteProps) => {
                 }
             }}
         >
-            {label && <label className={styles.formLabel} htmlFor={controlId}>{label}</label>}
-            <input
-                id={controlId}
-                ref={inputRef}
-                data-yakad-state=""
-                className={styles.autocompleteInput}
-                role="combobox"
-                aria-autocomplete="list"
-                aria-label={accessibleLabel}
-                aria-expanded={open}
-                aria-controls={listboxId}
-                aria-activedescendant={open && activeIndex >= 0 ? `${listboxId}-option-${activeIndex}` : undefined}
-                aria-invalid={invalid || undefined}
-                aria-describedby={ariaDescribedBy}
-                aria-labelledby={ariaLabelledBy}
-                aria-required={required || undefined}
-                autoComplete="off"
-                placeholder={placeholder}
-                value={query}
-                disabled={disabled}
-                required={required}
-                onFocus={openList}
-                onClick={() => {
-                    if (!open) openList();
-                }}
-                onChange={(event) => updateQuery(event.currentTarget.value)}
-                onKeyDown={handleKeyDown}
-            />
-            {name && <input type="hidden" name={name} value={selectedValue ?? ""} disabled={disabled} />}
-            {open && (
-                <div id={listboxId} role="listbox" aria-label={accessibleLabel} className={styles.autocompleteList}>
-                    {loading ? (
-                        <div className={styles.autocompleteEmpty} role="status">Loading…</div>
-                    ) : filteredOptions.length > 0 ? (
-                        filteredOptions.map((option, index) => (
-                            <button
-                                key={option.value}
-                                id={`${listboxId}-option-${index}`}
-                                type="button"
-                                role="option"
-                                tabIndex={-1}
-                                aria-selected={option.value === selectedValue}
-                                disabled={option.disabled}
-                                data-active={index === activeIndex ? "true" : "false"}
-                                data-yakad-state=""
-                                className={styles.autocompleteOption}
-                                onMouseDown={(event) => event.preventDefault()}
-                                onClick={() => chooseOption(option)}
-                            >
-                                {option.label}
-                            </button>
-                        ))
-                    ) : (
-                        <div className={styles.autocompleteEmpty}>{emptyMessage}</div>
+            <div
+                className={[
+                    styles.textFieldControl,
+                    styles.autocompleteControl,
+                    variant === "filled"
+                        ? styles.textFieldFilled
+                        : styles.textFieldOutlined,
+                ].join(" ")}
+                data-has-label={label ? "true" : undefined}
+                data-open={open ? "true" : undefined}
+                data-disabled={disabled ? "true" : undefined}
+            >
+                {leadingIcon && (
+                    <span className={styles.fieldLeadingIcon} aria-hidden="true">
+                        {leadingIcon}
+                    </span>
+                )}
+                <div className={styles.fieldInputContainer}>
+                    <input
+                        id={controlId}
+                        ref={inputRef}
+                        data-yakad-state=""
+                        className={styles.autocompleteInput}
+                        role="combobox"
+                        aria-autocomplete="list"
+                        aria-label={accessibleLabel}
+                        aria-expanded={open}
+                        aria-controls={listboxId}
+                        aria-activedescendant={open && activeIndex >= 0 ? `${listboxId}-option-${activeIndex}` : undefined}
+                        aria-invalid={invalid || undefined}
+                        aria-describedby={describedBy}
+                        aria-errormessage={invalid && hasSupportingText ? supportingTextId : undefined}
+                        aria-labelledby={ariaLabelledBy}
+                        aria-required={required || undefined}
+                        autoComplete="off"
+                        placeholder={placeholder}
+                        value={query}
+                        disabled={disabled}
+                        required={required}
+                        onFocus={openList}
+                        onClick={() => {
+                            if (!open) openList();
+                        }}
+                        onChange={(event) => updateQuery(event.currentTarget.value)}
+                        onKeyDown={handleKeyDown}
+                    />
+                    {label && (
+                        <label className={styles.fieldLabel} htmlFor={controlId}>
+                            {label}
+                            {required && <span aria-hidden="true"> *</span>}
+                        </label>
                     )}
+                </div>
+                {trailingIcon !== null && (
+                    <span className={styles.fieldTrailingIcon} aria-hidden="true">
+                        {trailingIcon ?? (
+                            <span className={styles.autocompleteChevron}>
+                                <svg viewBox="0 0 24 24" width="24" height="24" fill="none">
+                                    <path d="m7 10 5 5 5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                                </svg>
+                            </span>
+                        )}
+                    </span>
+                )}
+                {open && (
+                    <div id={listboxId} role="listbox" aria-label={accessibleLabel} className={styles.autocompleteList}>
+                        {loading ? (
+                            <div className={styles.autocompleteEmpty} role="status">Loading…</div>
+                        ) : filteredOptions.length > 0 ? (
+                            filteredOptions.map((option, index) => (
+                                <button
+                                    key={option.value}
+                                    id={`${listboxId}-option-${index}`}
+                                    type="button"
+                                    role="option"
+                                    tabIndex={-1}
+                                    aria-selected={option.value === selectedValue}
+                                    disabled={option.disabled}
+                                    data-active={index === activeIndex ? "true" : "false"}
+                                    data-yakad-state=""
+                                    className={styles.autocompleteOption}
+                                    onMouseDown={(event) => event.preventDefault()}
+                                    onClick={() => chooseOption(option)}
+                                >
+                                    <span className={styles.fieldCheckSlot} aria-hidden="true">
+                                        {option.value === selectedValue && (
+                                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+                                                <path d="m5 12.5 4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                            </svg>
+                                        )}
+                                    </span>
+                                    <span>{option.label}</span>
+                                </button>
+                            ))
+                        ) : (
+                            <div className={styles.autocompleteEmpty}>{emptyMessage}</div>
+                        )}
+                    </div>
+                )}
+            </div>
+            {name && <input type="hidden" name={name} value={selectedValue ?? ""} disabled={disabled} />}
+            {hasSupportingText && (
+                <div
+                    id={supportingTextId}
+                    className={styles.fieldSupporting}
+                    data-error={invalid ? "true" : undefined}
+                    aria-live={invalid ? "polite" : undefined}
+                >
+                    {supportingContent}
                 </div>
             )}
         </div>

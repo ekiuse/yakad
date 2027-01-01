@@ -16,4 +16,5 @@ export type {
     SelectItemProps,
     SelectLabelProps,
     SelectSeparatorProps,
+    SelectFieldVariant,
 } from "./Select";

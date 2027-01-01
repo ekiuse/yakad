@@ -26,12 +26,16 @@ export type TextFieldComponentVariant = "filled" | "outlined";
 
 export type TextFieldProps = Omit<
     ComponentPropsWithoutRef<"input">,
-    "size" | "placeholder"
+    "size"
 > &
     Omit<VariantProps<typeof textFieldVariants>, "variant"> & {
+        /** M3 filled (default) or outlined text field. */
         variant?: TextFieldComponentVariant;
         label: string;
+        /** Shown under the field; replaced by `errorText` while `error`. */
         supportingText?: ReactNode;
+        /** Error message shown in place of `supportingText` while `error`. */
+        errorText?: ReactNode;
         error?: boolean;
         leadingIcon?: ReactNode;
         trailingIcon?: ReactNode;
@@ -46,7 +50,9 @@ const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
             variant = "filled",
             label,
             supportingText,
+            errorText,
             error = false,
+            placeholder,
             leadingIcon,
             trailingIcon,
             prefix,
@@ -64,9 +70,12 @@ const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
         const inputId = id ?? generatedId;
         const supportingTextId = `${inputId}-supporting-text`;
 
-        const hasSupportingText = supportingText !== undefined
-            && supportingText !== null
-            && supportingText !== false;
+        const supportingContent = error && errorText !== undefined
+            ? errorText
+            : supportingText;
+        const hasSupportingText = supportingContent !== undefined
+            && supportingContent !== null
+            && supportingContent !== false;
         const describedBy = [
             ariaDescribedBy,
             hasSupportingText ? supportingTextId : undefined,
@@ -107,7 +116,7 @@ const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
                             id={inputId}
                             disabled={disabled}
                             required={required}
-                            placeholder=" "
+                            placeholder={placeholder ? placeholder : " "}
                             aria-invalid={error || undefined}
                             aria-describedby={describedBy}
                             aria-errormessage={error && hasSupportingText ? supportingTextId : undefined}
@@ -134,10 +143,7 @@ const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
                     )}
 
                     {trailingIcon && (
-                        <span
-                            className={styles.trailingIcon}
-                            aria-hidden="true"
-                        >
+                        <span className={styles.trailingIcon}>
                             {trailingIcon}
                         </span>
                     )}
@@ -149,7 +155,7 @@ const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
                         className={styles.supporting}
                         aria-live={error ? "polite" : undefined}
                     >
-                        {supportingText}
+                        {supportingContent}
                     </div>
                 )}
             </div>

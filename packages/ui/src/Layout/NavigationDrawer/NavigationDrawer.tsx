@@ -13,6 +13,15 @@ import styles from "./NavigationDrawer.module.css";
 
 export type NavigationDrawerSide = "start" | "end";
 export type NavigationDrawerSize = "compact" | "medium" | "expanded";
+/**
+ * `modal` (default) overlays content in the native dialog top layer.
+ * `standard` is the permanent, non-modal drawer: always in-flow, with no
+ * scrim, no close button, and no focus trapping.
+ */
+export type NavigationDrawerVariant = "modal" | "standard";
+
+/** Keep in sync with the exit animation in NavigationDrawer.module.css. */
+const EXIT_DURATION_MS = 200;
 
 interface NavigationDrawerBaseProps extends Omit<
     ComponentPropsWithoutRef<"dialog">,
@@ -24,19 +33,20 @@ interface NavigationDrawerBaseProps extends Omit<
     footer?: ReactNode;
     side?: NavigationDrawerSide;
     size?: NavigationDrawerSize;
+    variant?: NavigationDrawerVariant;
     closeLabel?: string;
     closeOnScrimClick?: boolean;
 }
 
 export type NavigationDrawerProps = NavigationDrawerBaseProps & (
     | {
-        /** Controlled open state. The dialog only opens/closes when this changes. */
+        /** Controlled open state. The dialog only opens/closes when this changes. Ignored by the permanent `standard` variant. */
         open: boolean;
         onOpenChange: (open: boolean) => void;
         defaultOpen?: never;
     }
     | {
-        /** Uncontrolled open state, seeded by `defaultOpen`. */
+        /** Uncontrolled open state, seeded by `defaultOpen`. Ignored by the permanent `standard` variant. */
         open?: undefined;
         onOpenChange?: (open: boolean) => void;
         defaultOpen?: boolean;
@@ -44,7 +54,7 @@ export type NavigationDrawerProps = NavigationDrawerBaseProps & (
 );
 
 /** Expanded-window destinations. Render this in `NavigationSuite`'s `drawer` slot. */
-const NavigationDrawer = forwardRef<HTMLDialogElement, NavigationDrawerProps>(
+const NavigationDrawer = forwardRef<HTMLElement, NavigationDrawerProps>(
     (
         {
             open,
@@ -56,6 +66,7 @@ const NavigationDrawer = forwardRef<HTMLDialogElement, NavigationDrawerProps>(
             footer,
             side = "start",
             size = "medium",
+            variant = "modal",
             closeLabel = "Close navigation",
             closeOnScrimClick = true,
             className,
@@ -65,12 +76,27 @@ const NavigationDrawer = forwardRef<HTMLDialogElement, NavigationDrawerProps>(
         },
         forwardedRef
     ) => {
+        const isStandard = variant === "standard";
         const dialogRef = useRef<HTMLDialogElement>(null);
+        const contentRef = useRef<HTMLDivElement>(null);
+        const panelRef = useRef<HTMLElement>(null);
         const titleId = useId();
         const descriptionId = useId();
         const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
+        const [isClosing, setIsClosing] = useState(false);
         const isControlled = open !== undefined;
         const isOpen = isControlled ? open : uncontrolledOpen;
+        const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+        const wasOpenRef = useRef(false);
+
+        const clearCloseTimer = () => {
+            if (closeTimerRef.current !== null) {
+                clearTimeout(closeTimerRef.current);
+                closeTimerRef.current = null;
+            }
+        };
+
+        useEffect(() => clearCloseTimer, []);
 
         // The effect is the single driver of the native dialog. Close
         // affordances below only *request* a change through onOpenChange, so
@@ -78,14 +104,59 @@ const NavigationDrawer = forwardRef<HTMLDialogElement, NavigationDrawerProps>(
         // dialog from the prop. Running on every render also re-syncs the
         // dialog if something else (e.g. a form with method="dialog", or a
         // ref call) opened/closed it behind our back.
+        //
+        // Closing is two-phase so the panel can slide out: the dialog stays
+        // in the top layer with data-state="closing" for the exit animation,
+        // then close() removes it. Reopening mid-exit cancels the timer.
+        // No dependency array on purpose: see the re-sync note above. The
+        // setIsClosing calls are guarded so they cannot loop.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
         useEffect(() => {
+            if (isStandard) {
+                wasOpenRef.current = false;
+                return;
+            }
             const dialog = dialogRef.current;
             if (!dialog) return;
 
-            if (isOpen && !dialog.open) {
-                dialog.showModal();
-            } else if (!isOpen && dialog.open) {
-                dialog.close();
+            const transitionedToOpen = isOpen && !wasOpenRef.current;
+            wasOpenRef.current = isOpen;
+
+            if (isOpen) {
+                clearCloseTimer();
+                if (isClosing) {
+                    setIsClosing(false);
+                }
+                if (!dialog.open) {
+                    dialog.showModal();
+                }
+                if (transitionedToOpen) {
+                    // Initial focus goes to the first destination, not the
+                    // close button (which precedes the destinations in the
+                    // DOM and would otherwise win showModal's autofocus).
+                    // An explicit autofocus in the content is respected.
+                    if (!dialog.querySelector("[autofocus]")) {
+                        const firstDestination =
+                            contentRef.current?.querySelector<HTMLElement>(
+                                'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+                            );
+                        (firstDestination ?? panelRef.current)?.focus();
+                    }
+                }
+            } else if (dialog.open && closeTimerRef.current === null) {
+                const prefersReducedMotion =
+                    typeof window !== "undefined" &&
+                    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                if (prefersReducedMotion) {
+                    dialog.close();
+                    return;
+                }
+                setIsClosing(true);
+                closeTimerRef.current = setTimeout(() => {
+                    closeTimerRef.current = null;
+                    setIsClosing(false);
+                    dialogRef.current?.close();
+                }, EXIT_DURATION_MS);
             }
         });
 
@@ -96,13 +167,17 @@ const NavigationDrawer = forwardRef<HTMLDialogElement, NavigationDrawerProps>(
             onOpenChange?.(nextOpen);
         };
 
-        const setDialogRef = (node: HTMLDialogElement | null) => {
-            dialogRef.current = node;
+        const setForwardedRef = (node: HTMLElement | null) => {
             if (typeof forwardedRef === "function") {
                 forwardedRef(node);
             } else if (forwardedRef) {
                 forwardedRef.current = node;
             }
+        };
+
+        const setDialogRef = (node: HTMLDialogElement | null) => {
+            dialogRef.current = node;
+            setForwardedRef(node);
         };
 
         const handleClose = () => {
@@ -146,6 +221,54 @@ const NavigationDrawer = forwardRef<HTMLDialogElement, NavigationDrawerProps>(
             }
         };
 
+        const panel = (
+            <section ref={panelRef} tabIndex={-1} className={styles.panel}>
+                <header className={styles.header}>
+                    <div className={styles.heading}>
+                        <h2 id={titleId} className={styles.title}>{title}</h2>
+                        {description && (
+                            <p id={descriptionId} className={styles.description}>
+                                {description}
+                            </p>
+                        )}
+                    </div>
+                    {!isStandard && (
+                        <button
+                            type="button"
+                            className={styles.closeButton}
+                            aria-label={closeLabel}
+                            onClick={() => requestOpenChange(false)}
+                        >
+                            <span aria-hidden="true">×</span>
+                        </button>
+                    )}
+                </header>
+                <div ref={contentRef} className={styles.content}>{children}</div>
+                {footer && <footer className={styles.footer}>{footer}</footer>}
+            </section>
+        );
+
+        if (isStandard) {
+            // Permanent drawer: in-flow landmark, always visible. `open`,
+            // scrim clicks and Escape do not apply.
+            return (
+                <aside
+                    {...(dialogProps as ComponentPropsWithoutRef<"aside">)}
+                    ref={setForwardedRef}
+                    aria-labelledby={titleId}
+                    aria-describedby={description ? descriptionId : undefined}
+                    data-side={side}
+                    data-size={size}
+                    data-variant="standard"
+                    data-state="open"
+                    onClick={onClick as ComponentPropsWithoutRef<"aside">["onClick"]}
+                    className={[styles.standard, className].filter(Boolean).join(" ")}
+                >
+                    {panel}
+                </aside>
+            );
+        }
+
         return (
             <dialog
                 {...dialogProps}
@@ -155,33 +278,14 @@ const NavigationDrawer = forwardRef<HTMLDialogElement, NavigationDrawerProps>(
                 aria-describedby={description ? descriptionId : undefined}
                 data-side={side}
                 data-size={size}
+                data-variant="modal"
+                data-state={isClosing ? "closing" : isOpen ? "open" : "closed"}
                 className={[styles.dialog, className].filter(Boolean).join(" ")}
                 onClose={handleClose}
                 onCancel={handleCancel}
                 onClick={handleClick}
             >
-                <section className={styles.panel}>
-                    <header className={styles.header}>
-                        <div className={styles.heading}>
-                            <h2 id={titleId} className={styles.title}>{title}</h2>
-                            {description && (
-                                <p id={descriptionId} className={styles.description}>
-                                    {description}
-                                </p>
-                            )}
-                        </div>
-                        <button
-                            type="button"
-                            className={styles.closeButton}
-                            aria-label={closeLabel}
-                            onClick={() => requestOpenChange(false)}
-                        >
-                            <span aria-hidden="true">×</span>
-                        </button>
-                    </header>
-                    <div className={styles.content}>{children}</div>
-                    {footer && <footer className={styles.footer}>{footer}</footer>}
-                </section>
+                {panel}
             </dialog>
         );
     }

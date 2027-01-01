@@ -50,6 +50,18 @@ export const List = forwardRef<HTMLElement, ListProps>(
 export interface ListItemProps extends Omit<HTMLAttributes<HTMLLIElement>, "onClick"> {
     headline?: ReactNode;
     supporting?: ReactNode;
+    /**
+     * Total text lines, driving the M3 item height: 1 = 56px, 2 = 72px,
+     * 3 = 88px (supporting text then wraps to two lines). Defaults to the
+     * number of text rows present (overline/headline/supporting, max 3).
+     */
+    lines?: 1 | 2 | 3;
+    /**
+     * Lines of supporting text to show (1 or 2); equivalent to
+     * `lines={supportingLines + 1}` when no overline is present.
+     * Takes precedence over `lines`.
+     */
+    supportingLines?: 1 | 2;
     overline?: ReactNode;
     leading?: ReactNode;
     trailing?: ReactNode;
@@ -82,6 +94,8 @@ export const ListItem = forwardRef<HTMLLIElement, ListItemProps>(
         {
             headline,
             supporting,
+            lines,
+            supportingLines,
             overline,
             leading,
             trailing,
@@ -101,6 +115,16 @@ export const ListItem = forwardRef<HTMLLIElement, ListItemProps>(
         ref,
     ) {
         const isInteractive = Boolean(href || onClick || interactive);
+        const textRows =
+            (overline ? 1 : 0) + (headline ? 1 : 0) + (supporting || children ? 1 : 0);
+        const lineCount: 1 | 2 | 3 =
+            supportingLines !== undefined
+                ? ((Math.min(3, supportingLines + 1 + (overline ? 1 : 0))) as 1 | 2 | 3)
+                : (lines ?? (Math.min(3, Math.max(1, textRows)) as 1 | 2 | 3));
+        const supportingLineCount = Math.min(
+            2,
+            Math.max(1, lineCount - (overline ? 1 : 0) - 1),
+        );
         // aria-pressed is only for toggle items; aria-current only when the
         // caller explicitly marks this item current. `selected` alone is visual.
         const pressed = toggle ? selected : ariaPressed;
@@ -124,6 +148,8 @@ export const ListItem = forwardRef<HTMLLIElement, ListItemProps>(
                 {...props}
                 ref={ref}
                 className={[styles.item, className].filter(Boolean).join(" ")}
+                data-lines={lineCount}
+                data-supporting-lines={supportingLineCount}
                 data-selected={selected ? "true" : undefined}
                 data-disabled={disabled ? "true" : undefined}
                 data-interactive={isInteractive ? "true" : undefined}

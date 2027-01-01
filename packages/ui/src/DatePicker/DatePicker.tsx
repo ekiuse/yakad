@@ -50,6 +50,10 @@ export interface DatePickerProps {
     required?: boolean;
     todayLabel?: string;
     clearLabel?: string;
+    cancelLabel?: string;
+    confirmLabel?: string;
+    /** Supporting label above the headline in the popover (M3 "Select date"). */
+    selectDateLabel?: string;
     previousMonthLabel?: string;
     nextMonthLabel?: string;
     calendarLabel?: string;
@@ -80,6 +84,9 @@ const DatePicker = (props: DatePickerProps) => {
         required = false,
         todayLabel = "Today",
         clearLabel = "Clear",
+        cancelLabel = "Cancel",
+        confirmLabel = "OK",
+        selectDateLabel = "Select date",
         previousMonthLabel = "Previous month",
         nextMonthLabel = "Next month",
         calendarLabel = "Choose date",
@@ -97,6 +104,11 @@ const DatePicker = (props: DatePickerProps) => {
     const currentValue = isControlled ? value : internalValue;
     const currentDate = parseIsoDate(currentValue);
     const [open, setOpen] = useState(false);
+    // M3 confirm mode: picking a day only edits this draft; the value is
+    // committed (onValueChange fires) on OK, and Cancel / Escape / outside
+    // dismissal revert to the committed value.
+    const [draftValue, setDraftValue] = useState<string | undefined>(currentValue);
+    const draftDate = parseIsoDate(draftValue);
     const rootRef = useRef<HTMLDivElement>(null);
     const calendarRef = useRef<HTMLDivElement>(null);
     // Set only when focus should move into the grid: opening the popover or
@@ -139,12 +151,15 @@ const DatePicker = (props: DatePickerProps) => {
     useEffect(detectDir, [dirProp]);
 
     useEffect(() => {
+        // While the popover is open the draft is isolated from external
+        // value changes; re-anchor to the committed value on close.
+        if (open) return;
         const nextDate = parseIsoDate(currentValue);
         if (nextDate) {
             setVisibleMonth(startOfCalendarMonth(nextDate, calendar));
             setFocusedDate(currentValue);
         }
-    }, [currentValue, calendar]);
+    }, [currentValue, calendar, open]);
 
     // Re-anchor the grid when the locale (and thus calendar) changes.
     useEffect(() => {
@@ -170,6 +185,12 @@ const DatePicker = (props: DatePickerProps) => {
         () => new Intl.DateTimeFormat(locale, { calendar, year: "numeric", month: "long", day: "numeric" }),
         [locale, calendar],
     );
+    // M3 headline: the draft date, large, in the same calendar/locale as
+    // the grid (Jalali month/day for Persian locales).
+    const headlineFormatter = useMemo(
+        () => new Intl.DateTimeFormat(locale, { calendar, weekday: "short", month: "short", day: "numeric" }),
+        [locale, calendar],
+    );
     const dayNumberFormatter = useMemo(
         () => new Intl.DateTimeFormat(locale, { calendar, day: "numeric" }),
         [locale, calendar],
@@ -181,10 +202,27 @@ const DatePicker = (props: DatePickerProps) => {
 
     const formatDate = (date: Date) => fullDateFormatter.format(date);
 
-    const commitDate = (nextDate?: Date) => {
-        const nextValue = nextDate ? toIsoDate(nextDate) : undefined;
-        if (!isControlled) setInternalValue(nextValue);
-        onValueChange?.(nextValue);
+    const selectDraftDate = (nextDate: Date, refocusDay = true) => {
+        const nextValue = toIsoDate(nextDate);
+        setDraftValue(nextValue);
+        setFocusedDate(nextValue);
+        if (!isSameCalendarMonth(nextDate, visibleMonth, calendar)) {
+            // Selecting a leading/trailing day moves the grid to its month
+            // so the draft selection stays visible; refocus its cell after
+            // the remount.
+            focusDayRef.current = refocusDay;
+            setVisibleMonth(startOfCalendarMonth(nextDate, calendar));
+        }
+    };
+
+    const confirmDraft = () => {
+        if (!isControlled) setInternalValue(draftValue);
+        onValueChange?.(draftValue);
+        setOpen(false);
+    };
+
+    const cancelDraft = () => {
+        setDraftValue(currentValue);
         setOpen(false);
     };
 
@@ -202,6 +240,7 @@ const DatePicker = (props: DatePickerProps) => {
     );
     const firstFocusableIso = firstFocusableDate ? toIsoDate(firstFocusableDate) : undefined;
     const selectedIsFocusable = currentDate ? !isDateDisabled(currentDate) : false;
+    const draftIsFocusable = draftDate ? !isDateDisabled(draftDate) : false;
 
     // The single roving tab stop: the focused day when it is an enabled day
     // of the visible month, else the selected day in this month, else the
@@ -212,8 +251,8 @@ const DatePicker = (props: DatePickerProps) => {
     const focusedParsed = parseIsoDate(focusedDate);
     const rovingIso = (focusedParsed && inVisibleMonth(focusedParsed) && !isDateDisabled(focusedParsed))
         ? focusedDate
-        : (currentDate && inVisibleMonth(currentDate) && selectedIsFocusable)
-            ? currentValue
+        : (draftDate && inVisibleMonth(draftDate) && draftIsFocusable)
+            ? draftValue
             : firstFocusableIso
                 ?? calendarCells.filter((date) => !isDateDisabled(date)).map(toIsoDate)[0];
 
@@ -227,6 +266,9 @@ const DatePicker = (props: DatePickerProps) => {
 
     const handleOpenChange = (nextOpen: boolean) => {
         detectDir();
+        // Seed the draft from the committed value on open; any dismissal
+        // other than OK (Cancel, Escape, outside click) reverts it.
+        setDraftValue(currentValue);
         if (nextOpen) {
             focusDayRef.current = true;
             if (currentDate && selectedIsFocusable) {
@@ -341,6 +383,12 @@ const DatePicker = (props: DatePickerProps) => {
                         dir={dir}
                         aria-label={calendarLabel}
                     >
+                        <div className={styles.datePickerHeadline}>
+                            <span className={styles.dateSupportingLabel}>{selectDateLabel}</span>
+                            <span className={styles.dateHeadline} aria-live="polite">
+                                {draftDate ? headlineFormatter.format(draftDate) : placeholder}
+                            </span>
+                        </div>
                         <div className={styles.dateHeader}>
                             <span className={styles.dateMonth} aria-live="polite">{monthTitle}</span>
                             <span>
@@ -359,7 +407,7 @@ const DatePicker = (props: DatePickerProps) => {
                                 <div role="row" className={styles.dateGrid} key={weekIndex}>
                                     {calendarCells.slice(weekIndex * 7, weekIndex * 7 + 7).map((date) => {
                                         const iso = toIsoDate(date);
-                                        const isSelected = iso === currentValue;
+                                        const isSelected = iso === draftValue;
                                         const outside = !inVisibleMonth(date);
                                         return (
                                             <div key={iso} role="gridcell" aria-selected={isSelected} className={styles.dateCell}>
@@ -370,13 +418,14 @@ const DatePicker = (props: DatePickerProps) => {
                                                     data-selected={isSelected ? "true" : "false"}
                                                     data-date={iso}
                                                     data-outside={outside ? "true" : "false"}
+                                                    data-today={iso === today ? "true" : "false"}
                                                     aria-label={formatDate(date)}
                                                     aria-current={iso === today ? "date" : undefined}
                                                     tabIndex={iso === rovingIso ? 0 : -1}
                                                     disabled={isDateDisabled(date)}
                                                     onFocus={() => setFocusedDate(iso)}
                                                     onKeyDown={(event) => handleDayKeyDown(event, date)}
-                                                    onClick={() => commitDate(date)}
+                                                    onClick={() => selectDraftDate(date)}
                                                 >
                                                     {dayNumberFormatter.format(date)}
                                                 </button>
@@ -387,8 +436,22 @@ const DatePicker = (props: DatePickerProps) => {
                             ))}
                         </div>
                         <div className={styles.dateFooter}>
-                            <button type="button" data-yakad-state="" className={styles.dateTextButton} onClick={() => commitDate(todayDate)} disabled={isDateDisabled(todayDate)}>{todayLabel}</button>
-                            <button type="button" data-yakad-state="" className={styles.dateTextButton} onClick={() => commitDate(undefined)} disabled={!currentValue}>{clearLabel}</button>
+                            <span className={styles.dateFooterGroup}>
+                                <button type="button" data-yakad-state="" className={styles.dateTextButton} onClick={() => selectDraftDate(todayDate, false)} disabled={isDateDisabled(todayDate)}>{todayLabel}</button>
+                                <button type="button" data-yakad-state="" className={styles.dateTextButton} onClick={() => setDraftValue(undefined)} disabled={!draftValue}>{clearLabel}</button>
+                            </span>
+                            <span className={styles.dateFooterGroup}>
+                                <button type="button" data-yakad-state="" className={styles.dateTextButton} onClick={cancelDraft}>{cancelLabel}</button>
+                                <button
+                                    type="button"
+                                    data-yakad-state=""
+                                    className={styles.dateTextButton}
+                                    onClick={confirmDraft}
+                                    disabled={(required && !draftValue) || (draftDate ? isDateDisabled(draftDate) : false)}
+                                >
+                                    {confirmLabel}
+                                </button>
+                            </span>
                         </div>
                     </PopoverPrimitive.Content>
                 </PopoverPrimitive.Portal>

@@ -14,6 +14,16 @@ export const formTokens = {
             selectedColor: "var(--md-sys-color-on-primary)",
             unselectedColor: "var(--md-sys-color-outline)",
             disabledColor: "var(--md-sys-color-on-surface)",
+            // Handle grows to 28px while pressed.
+            pressedSize: "28px",
+        },
+        // Visible outline around the unselected track.
+        outlineColor: "var(--md-sys-color-outline)",
+        // Check (selected) / close (unselected) icon inside the handle.
+        icon: {
+            selectedColor: "var(--md-sys-color-on-primary-container)",
+            unselectedColor: "var(--md-sys-color-surface-container-highest)",
+            size: "16px",
         },
         shape: "var(--md-sys-shape-corner-full, 999px)",
     },
@@ -21,8 +31,17 @@ export const formTokens = {
         activeTrackColor: "var(--md-sys-color-primary)",
         inactiveTrackColor: "var(--md-sys-color-secondary-container)",
         handleColor: "var(--md-sys-color-primary)",
-        trackHeight: "4px",
-        handleSize: "20px",
+        // Expressive defaults are the medium size (40px track, 52px tall
+        // handle); xs/sm/lg/xl scale from these in the stylesheet.
+        trackHeight: "40px",
+        handleSize: "52px",
+        handleWidth: "4px",
+        pressedHandleWidth: "2px",
+        stopIndicatorSize: "4px",
+        stopIndicatorActiveColor: "var(--md-sys-color-on-primary)",
+        stopIndicatorInactiveColor: "var(--md-sys-color-on-secondary-container)",
+        valueIndicatorColor: "var(--md-sys-color-inverse-surface)",
+        valueIndicatorContentColor: "var(--md-sys-color-inverse-on-surface)",
     },
     chip: {
         containerColor: "var(--md-sys-color-surface)",

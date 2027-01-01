@@ -1,6 +1,8 @@
 export const radioTokens = {
     iconSize: "20px",
     stateLayerSize: "40px",
+    // 48px touch target around the 40px state layer.
+    targetSize: "48px",
 
     iconColor: "onSurfaceVariant",
     selectedIconColor: "primary",
@@ -34,6 +36,20 @@ export const radioTokens = {
 
     focusIconColor: "onSurface",
     selectedFocusIconColor: "primary",
+
+    focus: {
+        stateLayer: {
+            color: "onSurface",
+            opacity: "focus",
+        },
+    },
+
+    selectedFocus: {
+        stateLayer: {
+            color: "primary",
+            opacity: "focus",
+        },
+    },
 
     pressed: {
         iconColor: "onSurface",

@@ -26,7 +26,9 @@
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
-    inline-size: var(--md-comp-overlay-dialog-width, min(35rem, calc(100vw - 2rem)));
+    inline-size: var(--md-comp-overlay-dialog-width, fit-content);
+    min-inline-size: min(var(--md-comp-overlay-dialog-min-width, 280px), calc(100vw - 2rem));
+    max-inline-size: min(var(--md-comp-overlay-dialog-max-width, 560px), calc(100vw - 2rem));
     max-block-size: var(--md-comp-overlay-dialog-max-block-size, min(52rem, 88dvh, calc(100dvh - 2rem)));
     overflow: auto;
     padding: var(--md-comp-overlay-dialog-padding, var(--yakad-spacing-extra-large, 1.5rem));
@@ -54,18 +56,21 @@
 .dialogFooter {
     display: flex;
     align-items: center;
-    gap: var(--yakad-spacing-medium, 0.75rem);
 }
 
 .dialogHeader {
     flex-direction: column;
     align-items: flex-start;
-    margin-block-end: var(--yakad-spacing-large-increased, 1.25rem);
+    /* M3: 16px between the title (and icon) and the body text. */
+    gap: 1rem;
+    margin-block-end: 1rem;
 }
 
 .dialogFooter {
     justify-content: flex-end;
     flex-wrap: wrap;
+    /* M3: 8px between dialog actions. */
+    gap: 0.5rem;
     margin-block-start: var(--yakad-spacing-extra-large, 1.5rem);
 }
 
@@ -149,7 +154,19 @@
 }
 
 .menuContent {
+    display: flex;
+    flex-direction: column;
+    /* M3 Expressive: 2px container padding and 2px between items. */
+    gap: var(--md-comp-overlay-menu-gap, 2px);
     min-inline-size: var(--md-comp-overlay-menu-min-width, 13rem);
+    padding: var(--md-comp-overlay-menu-padding, 2px);
+}
+
+/* Groups (incl. radio groups) keep the same 2px item rhythm. */
+.menuContent > [role="group"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-comp-overlay-menu-gap, 2px);
 }
 
 .menuLabel {
@@ -167,29 +184,68 @@
     display: flex;
     align-items: center;
     gap: var(--yakad-spacing-medium, 0.75rem);
-    min-block-size: 2.75rem;
+    min-block-size: var(--md-comp-overlay-menu-item-height, 48px);
     padding-block: var(--yakad-spacing-small, 0.5rem);
     padding-inline: var(--yakad-spacing-medium, 0.75rem);
-    border-radius: var(--md-sys-shape-corner-small, 0.5rem);
+    /* Inner corners of the expressive grouped menu shape. */
+    border-radius: 4px;
     outline: none;
     color: var(--md-sys-color-on-surface);
-    font-family: var(--md-sys-typescale-label-large-family);
-    font-size: var(--md-sys-typescale-label-large-size, 0.875rem);
+    font-family: var(--md-sys-typescale-body-large-family);
+    font-size: var(--md-sys-typescale-body-large-size, 1rem);
+    font-weight: var(--md-sys-typescale-body-large-weight, 400);
+    line-height: var(--md-sys-typescale-body-large-line-height, 1.5);
+    letter-spacing: var(--md-sys-typescale-body-large-tracking, 0);
     cursor: pointer;
     user-select: none;
 }
 
+/* Outer corners of the first/last item (per menu and per section) are 12px;
+   the corners facing neighbouring items stay at the 4px inner radius. */
+.menuContent > :is(.menuItem, .menuSubTrigger):first-child,
+.menuContent > [role="group"]:first-child > :is(.menuItem, .menuSubTrigger):first-child,
+.menuContent .menuSeparator + :is(.menuItem, .menuSubTrigger) {
+    border-start-start-radius: 12px;
+    border-start-end-radius: 12px;
+}
+
+.menuContent > :is(.menuItem, .menuSubTrigger):last-child,
+.menuContent > [role="group"]:last-child > :is(.menuItem, .menuSubTrigger):last-child,
+.menuContent :is(.menuItem, .menuSubTrigger):has(+ .menuSeparator) {
+    border-end-start-radius: 12px;
+    border-end-end-radius: 12px;
+}
+
+/* Hover/keyboard highlight is an 8% on-surface state layer, not the
+   selected (secondary-container) colour. */
 .menuItem[data-highlighted],
 .menuSubTrigger[data-highlighted] {
+    background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+    color: var(--md-sys-color-on-surface);
+}
+
+/* Checked checkbox/radio items keep the selected container colours even when
+   not highlighted, so the current selection is visible at rest. The selected
+   container is an inset pill: fully rounded and pulled in from the menu
+   edges (padding shrinks by the same amount so the label does not shift). */
+.menuItem[data-state="checked"],
+.menuSubTrigger[data-state="checked"] {
+    margin-inline: 2px;
+    padding-inline: calc(var(--yakad-spacing-medium, 0.75rem) - 2px);
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
     background: var(--md-sys-color-secondary-container);
     color: var(--md-sys-color-on-secondary-container);
 }
 
-/* Checked checkbox/radio items keep the selected container colours even when
-   not highlighted, so the current selection is visible at rest. */
-.menuItem[data-state="checked"],
-.menuSubTrigger[data-state="checked"] {
-    background: var(--md-sys-color-secondary-container);
+/* Highlighting the selected item layers 8% on-secondary-container over the
+   selected fill instead of replacing it. */
+.menuItem[data-state="checked"][data-highlighted],
+.menuSubTrigger[data-state="checked"][data-highlighted] {
+    background: color-mix(
+        in srgb,
+        var(--md-sys-color-on-secondary-container) 8%,
+        var(--md-sys-color-secondary-container)
+    );
     color: var(--md-sys-color-on-secondary-container);
 }
 
@@ -220,7 +276,8 @@
 
 .menuSeparator {
     block-size: 1px;
-    margin-block: var(--yakad-spacing-extra-small, 0.25rem) var(--yakad-spacing-small, 0.5rem);
+    /* The 2px item gap already surrounds the separator. */
+    margin-block: var(--yakad-spacing-extra-small, 0.25rem);
     background: var(--md-sys-color-outline-variant);
 }
 
@@ -241,10 +298,32 @@
     background: var(--md-comp-overlay-tooltip-surface, var(--md-sys-color-inverse-surface));
     color: var(--md-comp-overlay-tooltip-content-color, var(--md-sys-color-inverse-on-surface));
     box-shadow: var(--md-comp-overlay-tooltip-elevation, var(--md-sys-elevation-level2, 0 3px 8px rgb(0 0 0 / 14%)));
-    font-family: var(--md-sys-typescale-body-small-family);
-    font-size: var(--md-sys-typescale-body-small-size, 0.75rem);
-    line-height: var(--md-sys-typescale-body-small-line-height, 1.33);
+    /* M3 plain tooltip label is label-small. */
+    font-family: var(--md-sys-typescale-label-small-family);
+    font-size: var(--md-sys-typescale-label-small-size, 0.6875rem);
+    font-weight: var(--md-sys-typescale-label-small-weight, 500);
+    line-height: var(--md-sys-typescale-label-small-line-height, 1.45);
+    letter-spacing: var(--md-sys-typescale-label-small-tracking, 0.045em);
     transform-origin: var(--radix-tooltip-content-transform-origin);
+}
+
+/* Rich tooltips (the only variant that may show an arrow) use a
+   surface-container container with roomier padding. */
+.tooltipContent[data-variant="rich"] {
+    max-inline-size: min(24rem, calc(100vw - 1rem));
+    padding: 0.75rem 1rem;
+    border-radius: var(--md-sys-shape-corner-medium, 0.75rem);
+    background: var(--md-sys-color-surface-container, var(--md-sys-color-surface));
+    color: var(--md-sys-color-on-surface-variant);
+    font-family: var(--md-sys-typescale-body-medium-family);
+    font-size: var(--md-sys-typescale-body-medium-size, 0.875rem);
+    font-weight: var(--md-sys-typescale-body-medium-weight, 400);
+    line-height: var(--md-sys-typescale-body-medium-line-height, 1.43);
+    letter-spacing: var(--md-sys-typescale-body-medium-tracking, 0);
+}
+
+.tooltipContent[data-variant="rich"] .tooltipArrow {
+    fill: var(--md-sys-color-surface-container, var(--md-sys-color-surface));
 }
 
 .tooltipContent[data-state="delayed-open"],
@@ -271,21 +350,45 @@
     overflow: auto;
     padding-block: var(--yakad-spacing-medium, 0.75rem) calc(var(--yakad-spacing-large-increased, 1.25rem) + env(safe-area-inset-bottom, 0px));
     padding-inline: var(--md-comp-overlay-bottom-sheet-padding-inline, var(--yakad-spacing-extra-large, 1.5rem));
-    border: 1px solid var(--md-sys-color-outline-variant, transparent);
-    border-block-end: 0;
+    border: 0;
     border-start-start-radius: var(--md-comp-overlay-bottom-sheet-shape, var(--md-sys-shape-corner-extra-large, 1.75rem));
     border-start-end-radius: var(--md-comp-overlay-bottom-sheet-shape, var(--md-sys-shape-corner-extra-large, 1.75rem));
     outline: none;
     background: var(--md-comp-overlay-bottom-sheet-surface, var(--md-sys-color-surface-container-low, var(--md-sys-color-surface)));
     color: var(--md-sys-color-on-surface);
-    box-shadow: var(--md-comp-overlay-bottom-sheet-elevation, var(--md-sys-elevation-level3, 0 6px 16px rgb(0 0 0 / 16%)));
+    /* M3 modal bottom sheet elevation is level 1. */
+    box-shadow: var(--md-comp-overlay-bottom-sheet-elevation, var(--md-sys-elevation-level1, 0 1px 3px rgb(0 0 0 / 12%)));
     overscroll-behavior: contain;
 }
 
 .bottomSheetContent[data-size="small"] { max-block-size: 40dvh; }
 .bottomSheetContent[data-size="medium"] { max-block-size: 65dvh; }
 .bottomSheetContent[data-size="large"] { max-block-size: 88dvh; }
-.bottomSheetContent[data-size="full"] { max-block-size: 96dvh; }
+/* A full sheet still leaves the M3 72px top margin. */
+.bottomSheetContent[data-size="full"] {
+    block-size: calc(100dvh - 72px);
+    max-block-size: calc(100dvh - 72px);
+}
+
+/* While dragging (and while snapping back / exiting) the inline transform
+   from the pointer handlers owns the sheet position. */
+.bottomSheetContent[data-dragging="true"] {
+    animation: none;
+    transition: none;
+    will-change: transform;
+}
+
+.bottomSheetContent[data-settling="true"] {
+    animation: none;
+    transition: transform var(--md-sys-motion-duration-medium2, 300ms)
+        var(--md-sys-motion-easing-emphasized, cubic-bezier(0.2, 0, 0, 1));
+}
+
+/* The entry animation fills forwards; drop it once entered so it cannot
+   override the drag transform. */
+.bottomSheetContent[data-state="open"][data-entered="true"] {
+    animation: none;
+}
 
 .bottomSheetContent[data-state="open"] {
     animation: yakad-sheet-in var(--md-sys-motion-duration-medium4, 400ms)
@@ -297,14 +400,33 @@
         var(--md-sys-motion-easing-emphasized-accelerate, cubic-bezier(0.3, 0, 0.8, 0.15)) both;
 }
 
+/* 48px-tall, full-width touch strip; the visible 32x4 drag pill is centred
+   in it. The strip (and the header) is the swipe-to-dismiss drag region. */
 .bottomSheetHandle {
+    display: flex;
+    inline-size: 100%;
+    block-size: 48px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    margin-block: calc(-1 * var(--yakad-spacing-medium, 0.75rem)) 0;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.bottomSheetHandle::before {
+    content: "";
     inline-size: 2rem;
     block-size: 0.25rem;
-    flex: 0 0 auto;
-    margin: var(--yakad-spacing-extra-small, 0.25rem) auto var(--yakad-spacing-large, 1rem);
     border-radius: var(--md-sys-shape-corner-full, 9999px);
     background: var(--md-sys-color-on-surface-variant);
     opacity: 0.4;
+}
+
+.bottomSheetHandle:active {
+    cursor: grabbing;
 }
 
 .bottomSheetHeader {
@@ -312,6 +434,9 @@
     flex-direction: column;
     gap: var(--yakad-spacing-extra-small, 0.25rem);
     margin-block-end: var(--yakad-spacing-large, 1rem);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
 }
 
 .bottomSheetFooter {
@@ -322,28 +447,37 @@
     margin-block-start: var(--yakad-spacing-large-increased, 1.25rem);
 }
 
+/* M3 dialog actions are text buttons: no container fill at rest, only an
+   8% hover / 10% focus+pressed primary state layer. */
 .alertAction,
 .alertCancel {
     display: inline-flex;
     min-block-size: 2.5rem;
     align-items: center;
     justify-content: center;
-    padding: 0.5rem 1rem;
+    padding: 0.5rem 0.75rem;
     border: 0;
     border-radius: var(--md-sys-shape-corner-full, 9999px);
-    font: inherit;
-    font-weight: 500;
+    background: transparent;
+    color: var(--md-sys-color-primary);
+    font-family: var(--md-sys-typescale-label-large-family);
+    font-size: var(--md-sys-typescale-label-large-size, 0.875rem);
+    font-weight: var(--md-sys-typescale-label-large-weight, 500);
+    line-height: var(--md-sys-typescale-label-large-line-height, 1.43);
+    letter-spacing: var(--md-sys-typescale-label-large-tracking, 0.006em);
     cursor: pointer;
 }
 
-.alertAction {
-    background: var(--md-sys-color-primary);
-    color: var(--md-sys-color-on-primary);
+.alertAction:hover,
+.alertCancel:hover {
+    background: color-mix(in srgb, var(--md-sys-color-primary) 8%, transparent);
 }
 
-.alertCancel {
-    background: transparent;
-    color: var(--md-sys-color-primary);
+.alertAction:focus-visible,
+.alertCancel:focus-visible,
+.alertAction:active,
+.alertCancel:active {
+    background: color-mix(in srgb, var(--md-sys-color-primary) 10%, transparent);
 }
 
 .alertAction:focus-visible,
@@ -366,14 +500,13 @@
 
 @container yakad-window style(--yakad-window-compact: 1) {
     .dialogContent {
-        inline-size: calc(100vw - 2rem);
+        /* Width stays dynamic (280-560, fit content); the min/max-inline-size
+           clamps above already keep it inside the viewport. */
         max-block-size: calc(100dvh - 2rem);
-        padding: 1.25rem;
     }
 
     .bottomSheetContent {
         inline-size: 100%;
-        border-inline: 0;
     }
 }
 

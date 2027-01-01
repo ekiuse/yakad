@@ -12,7 +12,13 @@
     min-inline-size: 0;
     max-inline-size: 100%;
     grid-column: 2;
-    gap: var(--md-comp-actions-carousel-gap, 16px);
+    /* M3 carousel: 8px between items, 16px content padding. The gap token
+       still publishes the pre-expressive 16px, so cap it at 8px until the
+       actions tokens catch up. */
+    gap: min(var(--md-comp-actions-carousel-gap, 8px), 8px);
+    padding: 16px;
+    scroll-padding-inline: 16px;
+    scroll-padding-block: 16px;
     overflow: auto hidden;
     overscroll-behavior-inline: contain;
     scroll-snap-type: x mandatory;
@@ -38,6 +44,9 @@
     position: relative;
     min-inline-size: 0;
     flex: 0 0 var(--carousel-item-size, 48%);
+    /* M3 carousel item container shape is extra-large (28px), clipped. */
+    border-radius: 28px;
+    overflow: hidden;
     scroll-snap-align: start;
     scroll-snap-stop: normal;
 }
@@ -116,9 +125,10 @@
 .indicator:focus-visible { outline: calc(var(--md-sys-state-focus-indicator-thickness, 3) * 1px) solid var(--md-sys-color-secondary, currentColor); outline-offset: calc(var(--md-sys-state-focus-indicator-outer-offset, 2) * 1px); }
 
 @container yakad-window style(--yakad-window-compact: 1) {
-    .root { grid-template-columns: minmax(0, 1fr); }
-    .control { display: none; }
-    .content { grid-column: 1; }
+    /* Controls stay visible on compact windows too; only the root gap
+       tightens so the slides keep as much room as possible. */
+    .root { gap: 4px; }
+    .control { display: inline-flex; }
 }
 
 @media (prefers-reduced-motion: reduce) {
