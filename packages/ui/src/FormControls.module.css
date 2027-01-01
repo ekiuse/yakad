@@ -119,6 +119,12 @@
 .datePicker { display: grid; gap: 6px; inline-size: 100%; }
 .timePicker { display: grid; gap: 6px; inline-size: 100%; }
 .datePickerLabel, .timePickerLabel { color: var(--md-sys-color-on-surface); font: var(--md-sys-typescale-body-medium-font); letter-spacing: var(--md-sys-typescale-body-medium-tracking); }
+/* Positioning context for the visually hidden native date/time input that
+   carries form submission and `required` validation over the trigger. It
+   must stay rendered (not display:none / type=hidden) to be validatable,
+   and must not intercept pointer events meant for the trigger. */
+.pickerControl { position: relative; }
+.pickerNativeInput { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; padding: 0; border: 0; opacity: 0; pointer-events: none; }
 .dateTrigger, .timeTrigger { display: flex; inline-size: 100%; min-block-size: 56px; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px; border: 1px solid var(--md-sys-color-outline); border-radius: var(--md-sys-shape-corner-extra-small, 4px); background: var(--md-comp-form-date-picker-container-color, var(--md-sys-color-surface-container-high)); color: var(--md-sys-color-on-surface); font: var(--md-sys-typescale-body-large-font); letter-spacing: var(--md-sys-typescale-body-large-tracking); text-align: start; cursor: pointer; }
 .dateTrigger[aria-invalid="true"], .timeTrigger[aria-invalid="true"] { border-color: var(--md-sys-color-error); }
 .dateTrigger:disabled, .timeTrigger:disabled { opacity: .38; cursor: not-allowed; }

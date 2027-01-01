@@ -99,6 +99,7 @@ const TimePicker = (props: TimePickerProps) => {
     const [hourDraft, setHourDraft] = useState(String(format === "12h" ? (initialTime.hours % 12 || 12) : initialTime.hours));
     const [minuteDraft, setMinuteDraft] = useState(String(initialTime.minutes));
     const dialRef = useRef<HTMLDivElement>(null);
+    const triggerRef = useRef<HTMLButtonElement>(null);
     // Set when picking an hour advances to the minute dial, so focus moves
     // with the view instead of being dropped when the hour item unmounts.
     const focusDialRef = useRef(false);
@@ -251,9 +252,11 @@ const TimePicker = (props: TimePickerProps) => {
     return (
         <div className={[styles.timePicker, className].filter(Boolean).join(" ")} data-slot="time-picker">
             {label && <label id={labelId} className={styles.timePickerLabel} htmlFor={controlId}>{label}{required ? " *" : ""}</label>}
+            <div className={styles.pickerControl}>
             <PopoverPrimitive.Root open={open} onOpenChange={openPicker}>
                 <PopoverPrimitive.Trigger asChild>
                     <button
+                        ref={triggerRef}
                         id={controlId}
                         type="button"
                         disabled={disabled}
@@ -382,7 +385,28 @@ const TimePicker = (props: TimePickerProps) => {
                     </PopoverPrimitive.Content>
                 </PopoverPrimitive.Portal>
             </PopoverPrimitive.Root>
-            {name && <input type="hidden" name={name} value={currentValue ?? ""} disabled={disabled} required={required} />}
+            {(name || required) && (
+                // A real (visually hidden) time input, not type="hidden":
+                // hidden inputs are barred from constraint validation, so
+                // `required` would never block an empty submit. This one
+                // carries the HH:MM value for form submission and native
+                // validation, stays out of the Tab order and the a11y tree,
+                // and hands focus to the trigger when validation fails.
+                <input
+                    type="time"
+                    className={styles.pickerNativeInput}
+                    name={name}
+                    value={parseTime(currentValue) ? currentValue : ""}
+                    required={required}
+                    disabled={disabled}
+                    tabIndex={-1}
+                    aria-hidden="true"
+                    autoComplete="off"
+                    onChange={() => {}}
+                    onInvalid={() => triggerRef.current?.focus()}
+                />
+            )}
+            </div>
             {(supportingText || errorText) && (
                 <span id={supportingTextId} className={[styles.dateSupporting, invalid ? styles.dateError : undefined].filter(Boolean).join(" ")}>
                     {errorText ?? supportingText}
