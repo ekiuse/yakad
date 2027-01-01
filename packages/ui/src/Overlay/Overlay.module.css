@@ -185,6 +185,19 @@
     color: var(--md-sys-color-on-secondary-container);
 }
 
+/* Checked checkbox/radio items keep the selected container colours even when
+   not highlighted, so the current selection is visible at rest. */
+.menuItem[data-state="checked"],
+.menuSubTrigger[data-state="checked"] {
+    background: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+}
+
+.menuItem[data-state="checked"] .menuShortcut,
+.menuSubTrigger[data-state="checked"] .menuShortcut {
+    color: var(--md-sys-color-on-secondary-container);
+}
+
 .menuItem[data-disabled],
 .menuSubTrigger[data-disabled] {
     color: var(--md-sys-color-on-surface);

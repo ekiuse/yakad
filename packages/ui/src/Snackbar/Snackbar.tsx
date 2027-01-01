@@ -94,26 +94,54 @@ function SnackbarItem({
     entry: SnackbarEntry;
     onDismiss: (id: string) => void;
 }) {
-    const [paused, setPaused] = useState(false);
+    // Hover and focus pause independently: leaving with the pointer must not
+    // resume the timer while focus is still inside (and vice versa).
+    const [hoverPaused, setHoverPaused] = useState(false);
+    const [focusPaused, setFocusPaused] = useState(false);
+    const paused = hoverPaused || focusPaused;
+    const duration = entry.duration === 0
+        ? 0
+        : Math.max(1000, entry.duration ?? 5000);
+    // Time left before auto-dismiss. Pausing banks the elapsed time so
+    // resuming continues with the remainder instead of the full duration.
+    const remainingRef = useRef(duration);
 
     useEffect(() => {
-        if (paused || entry.duration === 0) return;
-        const timeout = setTimeout(
-            () => onDismiss(entry.id),
-            Math.max(1000, entry.duration ?? 5000),
-        );
-        return () => clearTimeout(timeout);
-    }, [entry.id, entry.duration, onDismiss, paused]);
+        remainingRef.current = duration;
+    }, [entry.id, duration]);
+
+    useEffect(() => {
+        if (paused || duration === 0) return;
+        const startedAt = Date.now();
+        const timeout = setTimeout(() => onDismiss(entry.id), remainingRef.current);
+        return () => {
+            clearTimeout(timeout);
+            remainingRef.current = Math.max(
+                0,
+                remainingRef.current - (Date.now() - startedAt),
+            );
+        };
+    }, [entry.id, duration, onDismiss, paused]);
+
+    // Only unpause when the pointer/focus truly leaves the snackbar, not
+    // when it moves between descendants (e.g. action -> dismiss button).
+    const leavesSnackbar = (event: { currentTarget: HTMLElement; relatedTarget: EventTarget | null }) =>
+        !(event.relatedTarget instanceof Node
+            && event.currentTarget.contains(event.relatedTarget));
 
     return (
         <div
             className={snackbarVariants({ variant: entry.variant ?? "standard" })}
             data-slot="snackbar"
             role={entry.variant === "error" ? "alert" : "status"}
-            onMouseEnter={() => setPaused(true)}
-            onMouseLeave={() => setPaused(false)}
-            onFocus={() => setPaused(true)}
-            onBlur={() => setPaused(false)}
+            onMouseEnter={() => setHoverPaused(true)}
+            onMouseLeave={(event) => {
+                if (leavesSnackbar(event)) setHoverPaused(false);
+            }}
+            onFocus={() => setFocusPaused(true)}
+            onBlur={(event) => {
+                if (leavesSnackbar(event)) setFocusPaused(false);
+            }}
         >
             <SnackbarGlyph variant={entry.variant ?? "standard"} />
             <span className={styles.message}>{entry.message}</span>
@@ -215,7 +243,14 @@ export function Snackbar({
             <SnackbarGlyph variant={variant} />
             <span className={styles.message}>{message}</span>
             {action ? (
-                <button className={styles.action} type="button" onClick={action.onAction}>
+                <button
+                    className={styles.action}
+                    type="button"
+                    onClick={() => {
+                        action.onAction();
+                        onDismiss?.();
+                    }}
+                >
                     {action.label}
                 </button>
             ) : null}

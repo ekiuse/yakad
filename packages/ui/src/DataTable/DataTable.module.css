@@ -11,7 +11,8 @@
 .root :global(th[data-align="end"]), .root :global(td[data-align="end"]) { text-align: end; }
 .root :global(th[data-align="center"]), .root :global(td[data-align="center"]) { text-align: center; }
 .root :global(th[data-align="start"]), .root :global(td[data-align="start"]) { text-align: start; }
-.root :global(tbody) { background: var(--md-comp-data-display-data-table-row-color, var(--md-sys-color-surface)); }\n.root :global(thead) { background: var(--md-comp-data-display-data-table-header-color, var(--md-sys-color-surface-container)); }
+.root :global(tbody) { background: var(--md-comp-data-display-data-table-row-color, var(--md-sys-color-surface)); }
+.root :global(thead) { background: var(--md-comp-data-display-data-table-header-color, var(--md-sys-color-surface-container)); }
 .root :global(th) { padding-inline: var(--md-comp-data-display-data-table-cell-padding-inline, 1rem); padding-block: var(--md-comp-data-display-data-table-cell-padding-block, 0.75rem); color: var(--md-comp-data-display-data-table-header-content-color, var(--md-sys-color-on-surface-variant)); }
 .root :global(td) { min-block-size: var(--md-comp-data-display-data-table-row-min-height, 3.25rem); padding-inline: var(--md-comp-data-display-data-table-cell-padding-inline, 1rem); padding-block: var(--md-comp-data-display-data-table-cell-padding-block, 0.75rem); color: var(--md-comp-data-display-list-content-color, var(--md-sys-color-on-surface)); }
 .root :global(tr[data-state="selected"]) {
@@ -20,6 +21,18 @@
 }
 .root :global(tbody tr:hover:not([data-state="selected"])) { background: var(--md-comp-data-display-data-table-hover-color, var(--md-sys-color-surface-container-low)); }
 .selectionCell { inline-size: 3rem; text-align: center; }
+.srOnly {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
 .sortButton {
     display: inline-flex;
     align-items: center;

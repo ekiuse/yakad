@@ -46,7 +46,12 @@
 .item.medium { --carousel-item-size: 48%; }
 .item.large { --carousel-item-size: 72%; }
 .item.full { --carousel-item-size: 100%; }
-.content[data-orientation="vertical"] .item { flex-basis: auto; }
+/* Vertical items keep their size class: the basis percentage now resolves
+   against the content's block size instead of the inline size. */
+.content[data-orientation="vertical"] .item {
+    flex: 0 0 var(--carousel-item-size, 48%);
+    min-block-size: 0;
+}
 .root[data-orientation="vertical"] .content { grid-column: 1; grid-row: 2; }
 
 .control {
@@ -67,6 +72,10 @@
 
 .control[data-slot="carousel-previous"] { grid-column: 1; }
 .control[data-slot="carousel-next"] { grid-column: 3; }
+.controlIcon { display: inline-flex; }
+/* Mirror horizontal chevrons in RTL so previous/next point along the
+   reading direction. Vertical chevrons are direction-neutral. */
+.control[data-orientation="horizontal"]:dir(rtl) .controlIcon { transform: scaleX(-1); }
 .control:hover:not(:disabled) { background: var(--md-sys-color-secondary-container); }
 .control:focus-visible { outline: calc(var(--md-sys-state-focus-indicator-thickness, 3) * 1px) solid var(--md-sys-color-secondary, currentColor); outline-offset: calc(var(--md-sys-state-focus-indicator-outer-offset, 2) * 1px); }
 .control:disabled { opacity: .38; cursor: not-allowed; }
@@ -78,21 +87,32 @@
     grid-column: 1 / -1;
     align-items: center;
     justify-content: center;
-    gap: 8px;
 }
 
+/* 48px hit area around an 8px visual dot. */
 .indicator {
-    inline-size: 8px;
-    block-size: 8px;
+    display: inline-flex;
+    inline-size: 48px;
+    block-size: 48px;
+    align-items: center;
+    justify-content: center;
     padding: 0;
     border: 0;
     border-radius: 999px;
-    background: var(--md-sys-color-outline);
-    opacity: .55;
+    background: transparent;
     cursor: pointer;
 }
 
-.indicator[data-active="true"] { inline-size: 24px; background: var(--md-sys-color-primary); opacity: 1; }
+.indicator::before {
+    content: "";
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 999px;
+    background: var(--md-sys-color-outline);
+    opacity: .55;
+}
+
+.indicator[data-active="true"]::before { background: var(--md-sys-color-primary); opacity: 1; }
 .indicator:focus-visible { outline: calc(var(--md-sys-state-focus-indicator-thickness, 3) * 1px) solid var(--md-sys-color-secondary, currentColor); outline-offset: calc(var(--md-sys-state-focus-indicator-outer-offset, 2) * 1px); }
 
 @container yakad-window style(--yakad-window-compact: 1) {
@@ -106,6 +126,7 @@
 }
 
 @media (forced-colors: active) {
-    .control,
-    .indicator { border: 1px solid ButtonText; }
+    .control { border: 1px solid ButtonText; }
+    .indicator::before { border: 1px solid ButtonText; }
+    .indicator[data-active="true"]::before { background: ButtonText; }
 }

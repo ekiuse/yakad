@@ -46,3 +46,16 @@
 .badge.tertiary { color: var(--md-sys-color-on-tertiary); background: var(--md-sys-color-tertiary); }
 .badge.noOverlap,
 :dir(rtl) .badge.noOverlap { position: static; transform: none; }
+/* Accessible name text: present in the accessibility tree, not on screen.
+   The visual badge itself is aria-hidden so the value is announced once. */
+.visuallyHidden {
+    position: absolute !important;
+    inline-size: 1px !important;
+    block-size: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}

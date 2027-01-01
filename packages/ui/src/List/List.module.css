@@ -30,7 +30,10 @@
     cursor: pointer;
 }
 .item[data-selected="true"] [data-yakad-state]::before { opacity: var(--md-sys-state-pressed-state-layer-opacity, 0.1); }
-.interactive:disabled, .item[data-disabled="true"] { opacity: 0.38; cursor: not-allowed; }
+/* Single fade on the item content; the <li> container (incl. dividers) stays
+   unfaded. Fading both compounded to ~0.14 for disabled buttons. */
+.item[data-disabled="true"] > .interactive,
+.item[data-disabled="true"] > .static { opacity: 0.38; cursor: not-allowed; }
 .root.compact { --yakad-list-density: var(--yakad-density-presets-compact, -1); }
 .root.comfortable { --yakad-list-density: var(--yakad-density-presets-comfortable, 0); }
 .root.spacious { --yakad-list-density: var(--yakad-density-presets-spacious, 1); }
