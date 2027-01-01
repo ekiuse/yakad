@@ -10,15 +10,16 @@ export const buttonSizeTokens = {
         outlinedOutlineWidth: "1px",
         containerShape: {
             round: "var(--md-sys-shape-corner-full)",
-            square: "var(--md-sys-shape-corner-medium)",
+            square: "10px",
         },
         pressedContainerShape: "var(--md-sys-shape-corner-small)",
+        typography: "labelLarge",
     },
     small: {
         containerHeight: "40px",
         contentPadding: {
             inline: "16px",
-            block: "8px",
+            block: "10px",
         },
         iconSize: "20px",
         iconLabelSpace: "8px",
@@ -28,6 +29,7 @@ export const buttonSizeTokens = {
             square: "var(--md-sys-shape-corner-medium)",
         },
         pressedContainerShape: "var(--md-sys-shape-corner-small)",
+        typography: "labelLarge",
     },
     medium: {
         containerHeight: "56px",
@@ -43,6 +45,7 @@ export const buttonSizeTokens = {
             square: "var(--md-sys-shape-corner-large)",
         },
         pressedContainerShape: "var(--md-sys-shape-corner-medium)",
+        typography: "titleMedium",
     },
     large: {
         containerHeight: "96px",
@@ -58,6 +61,7 @@ export const buttonSizeTokens = {
             square: "var(--md-sys-shape-corner-extra-large)",
         },
         pressedContainerShape: "var(--md-sys-shape-corner-large)",
+        typography: "headlineSmall",
     },
     extraLarge: {
         containerHeight: "136px",
@@ -73,6 +77,7 @@ export const buttonSizeTokens = {
             square: "var(--md-sys-shape-corner-extra-large)",
         },
         pressedContainerShape: "var(--md-sys-shape-corner-large)",
+        typography: "headlineLarge",
     },
 } as const;
 
@@ -85,7 +90,7 @@ const disabledLabelTokens = {
 
 const disabledContainerTokens = {
     disabledContainerColor: "var(--md-sys-color-on-surface)",
-    disabledContainerOpacity: 0.12,
+    disabledContainerOpacity: 0.10,
 } as const;
 
 const flatElevation = {
@@ -132,14 +137,14 @@ export const buttonVariantTokens = {
     },
     outlined: {
         containerColor: "transparent",
-        contentColor: "var(--md-sys-color-primary)",
-        iconColor: "var(--md-sys-color-primary)",
+        contentColor: "var(--md-sys-color-on-surface-variant)",
+        iconColor: "var(--md-sys-color-on-surface-variant)",
         disabledContainerColor: "transparent",
         ...disabledLabelTokens,
-        outlineColor: "var(--md-sys-color-outline)",
+        outlineColor: "var(--md-sys-color-outline-variant)",
         disabledOutlineColor: "var(--md-sys-color-on-surface)",
         disabledOutlineOpacity: 0.12,
-        stateLayerColor: "var(--md-sys-color-primary)",
+        stateLayerColor: "var(--md-sys-color-on-surface-variant)",
         elevation: flatElevation,
     },
     text: {

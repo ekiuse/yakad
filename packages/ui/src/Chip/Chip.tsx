@@ -60,6 +60,12 @@ const Chip = forwardRef<HTMLButtonElement, ChipProps>(
         const [internalSelected, setInternalSelected] = useState(defaultSelected);
         const isSelected = selected ?? internalSelected;
         const isSelectable = variant === "filter" || variant === "input";
+        // Material 3 Expressive: a selected filter chip automatically
+        // shows a checkmark as its leading icon, replacing any custom
+        // leading icon while selected.
+        const showCheckmark = variant === "filter" && isSelected;
+        const hasLeadingIcon = showCheckmark || Boolean(leadingIcon);
+        const hasTrailingIcon = Boolean(trailingIcon);
 
         const handleClick: ButtonHTMLAttributes<HTMLButtonElement>["onClick"] = (event) => {
             if (isSelectable || onSelectedChange) {
@@ -80,10 +86,20 @@ const Chip = forwardRef<HTMLButtonElement, ChipProps>(
                 data-slot="chip"
                 data-yakad-state=""
                 data-selected={isSelected ? "true" : "false"}
+                data-has-leading-icon={hasLeadingIcon ? "true" : "false"}
+                data-has-trailing-icon={hasTrailingIcon ? "true" : "false"}
                 onClick={handleClick}
                 className={chipVariants({ variant, className })}
             >
-                {leadingIcon && <span className={styles.chipIcon} aria-hidden="true">{leadingIcon}</span>}
+                {showCheckmark ? (
+                    <span className={`${styles.chipIcon} ${styles.chipCheckmark}`} aria-hidden="true">
+                        <svg viewBox="0 0 18 18" width="18" height="18" fill="none" focusable="false">
+                            <path d="M3.5 9.5 7 13 14.5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                    </span>
+                ) : leadingIcon ? (
+                    <span className={styles.chipIcon} aria-hidden="true">{leadingIcon}</span>
+                ) : null}
                 <span>{children}</span>
                 {trailingIcon && <span className={styles.chipIcon} aria-hidden="true">{trailingIcon}</span>}
             </button>
@@ -91,6 +107,8 @@ const Chip = forwardRef<HTMLButtonElement, ChipProps>(
 
         if (!onRemove) return chipButton;
 
+        // The remove button is a sibling of the chip button, never nested
+        // inside it, so both stay independently focusable/activatable.
         return (
             <span className={styles.chipWrap} data-slot="chip-with-remove">
                 {chipButton}
@@ -115,17 +133,20 @@ export interface ChipGroupProps extends HTMLAttributes<HTMLDivElement> {
     label: string;
 }
 
-function ChipGroup({ label, className, ...props }: ChipGroupProps) {
-    return (
-        <div
-            {...props}
-            role="group"
-            aria-label={label}
-            data-slot="chip-group"
-            className={[styles.chipGroup, className].filter(Boolean).join(" ")}
-        />
-    );
-}
+const ChipGroup = forwardRef<HTMLDivElement, ChipGroupProps>(
+    function ChipGroup({ label, className, ...props }, ref) {
+        return (
+            <div
+                {...props}
+                ref={ref}
+                role="group"
+                aria-label={label}
+                data-slot="chip-group"
+                className={[styles.chipGroup, className].filter(Boolean).join(" ")}
+            />
+        );
+    },
+);
 
 ChipGroup.displayName = "ChipGroup";
 

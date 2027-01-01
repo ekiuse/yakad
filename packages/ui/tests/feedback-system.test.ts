@@ -69,9 +69,9 @@ test("progress indicators expose determinate and indeterminate accessible states
     assert.match(progressCss, /prefers-reduced-motion/);
 });
 
-test("loading indicator has status semantics and reduced-motion support", () => {
+test("loading indicator has progressbar semantics and reduced-motion support", () => {
     const source = read("src/LoadingIndicator/LoadingIndicator.tsx");
-    assert.match(source, /role="status"/);
+    assert.match(source, /role="progressbar"/);
     assert.match(source, /aria-label/);
     assert.match(source, /contained/);
     assert.match(source, /uncontained/);

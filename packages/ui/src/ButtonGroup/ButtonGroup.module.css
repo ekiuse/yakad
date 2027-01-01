@@ -1,4 +1,31 @@
+/*
+ * Material 3 Expressive button group.
+ *
+ * - standard: separate buttons, spacing by size (XS 18px, S 12px,
+ *   M/L/XL 8px — the wider gaps on small sizes keep 48px touch
+ *   targets from overlapping). The pressed/selected button grows
+ *   along the group axis and its neighbours compress; this is a
+ *   transform approximation of the spec's flex-grow behaviour, so
+ *   it works at the group's shrink-to-fit width without reflowing
+ *   labels or changing the group's size.
+ * - connected: 2px spacing, outer corners full (round) or the
+ *   size's square shape, inner corners small (4px, 8px at L,
+ *   12px at XL, matching SplitButton). A selected button morphs
+ *   all of its corners to the outer shape.
+ *
+ * An explicit `size` is propagated to direct children through the
+ * same `--button-*` variables Button's own size classes set, so a
+ * grouped Button (including icon-only) fully adopts the group size
+ * and its own `size` prop is overridden. Without an explicit size,
+ * children are left alone and the tokens below fall back to `small`
+ * (Button's default) for spacing/shape purposes only.
+ */
+
 .root {
+    --button-group-spacing: 12px;
+    --button-group-inner-radius: 4px;
+    --button-group-outer-radius: var(--md-sys-shape-corner-full, 999px);
+
     display: inline-flex;
     align-items: stretch;
     width: max-content;
@@ -14,6 +41,118 @@
     flex-direction: column;
 }
 
+.standard {
+    gap: var(--button-group-spacing);
+}
+
+.connected {
+    gap: 2px;
+}
+
+/* Per-size tokens, mirroring Button's size classes. */
+.sizeExtraSmall {
+    --button-group-spacing: 18px;
+    --button-group-inner-radius: 4px;
+    --button-group-height: var(--md-comp-button-sizes-extra-small-container-height, 32px);
+    --button-group-padding-inline: var(--md-comp-button-sizes-extra-small-content-padding-inline, 12px);
+    --button-group-padding-block: var(--md-comp-button-sizes-extra-small-content-padding-block, 6px);
+    --button-group-icon-size: var(--md-comp-button-sizes-extra-small-icon-size, 20px);
+    --button-group-icon-label-space: var(--md-comp-button-sizes-extra-small-icon-label-space, 4px);
+    --button-group-outline-width: var(--md-comp-button-sizes-extra-small-outlined-outline-width, 1px);
+    --button-group-shape-round: var(--md-comp-button-sizes-extra-small-container-shape-round, var(--md-sys-shape-corner-full, 999px));
+    --button-group-shape-square: var(--md-comp-button-sizes-extra-small-container-shape-square, 10px);
+    --button-group-pressed-shape: var(--md-comp-button-sizes-extra-small-pressed-container-shape, var(--md-sys-shape-corner-small, 8px));
+    --button-group-label-font: var(--md-comp-button-sizes-extra-small-typography-font);
+    --button-group-label-size: var(--md-comp-button-sizes-extra-small-typography-size);
+    --button-group-label-weight: var(--md-comp-button-sizes-extra-small-typography-weight);
+    --button-group-label-line-height: var(--md-comp-button-sizes-extra-small-typography-line-height);
+    --button-group-label-tracking: var(--md-comp-button-sizes-extra-small-typography-tracking);
+}
+
+.sizeSmall {
+    --button-group-spacing: 12px;
+    --button-group-inner-radius: 4px;
+    --button-group-height: var(--md-comp-button-sizes-small-container-height, 40px);
+    --button-group-padding-inline: var(--md-comp-button-sizes-small-content-padding-inline, 16px);
+    --button-group-padding-block: var(--md-comp-button-sizes-small-content-padding-block, 10px);
+    --button-group-icon-size: var(--md-comp-button-sizes-small-icon-size, 20px);
+    --button-group-icon-label-space: var(--md-comp-button-sizes-small-icon-label-space, 8px);
+    --button-group-outline-width: var(--md-comp-button-sizes-small-outlined-outline-width, 1px);
+    --button-group-shape-round: var(--md-comp-button-sizes-small-container-shape-round, var(--md-sys-shape-corner-full, 999px));
+    --button-group-shape-square: var(--md-comp-button-sizes-small-container-shape-square, var(--md-sys-shape-corner-medium, 12px));
+    --button-group-pressed-shape: var(--md-comp-button-sizes-small-pressed-container-shape, var(--md-sys-shape-corner-small, 8px));
+    --button-group-label-font: var(--md-comp-button-sizes-small-typography-font);
+    --button-group-label-size: var(--md-comp-button-sizes-small-typography-size);
+    --button-group-label-weight: var(--md-comp-button-sizes-small-typography-weight);
+    --button-group-label-line-height: var(--md-comp-button-sizes-small-typography-line-height);
+    --button-group-label-tracking: var(--md-comp-button-sizes-small-typography-tracking);
+}
+
+.sizeMedium {
+    --button-group-spacing: 8px;
+    --button-group-inner-radius: 4px;
+    --button-group-height: var(--md-comp-button-sizes-medium-container-height, 56px);
+    --button-group-padding-inline: var(--md-comp-button-sizes-medium-content-padding-inline, 24px);
+    --button-group-padding-block: var(--md-comp-button-sizes-medium-content-padding-block, 16px);
+    --button-group-icon-size: var(--md-comp-button-sizes-medium-icon-size, 24px);
+    --button-group-icon-label-space: var(--md-comp-button-sizes-medium-icon-label-space, 8px);
+    --button-group-outline-width: var(--md-comp-button-sizes-medium-outlined-outline-width, 1px);
+    --button-group-shape-round: var(--md-comp-button-sizes-medium-container-shape-round, var(--md-sys-shape-corner-full, 999px));
+    --button-group-shape-square: var(--md-comp-button-sizes-medium-container-shape-square, var(--md-sys-shape-corner-large, 16px));
+    --button-group-pressed-shape: var(--md-comp-button-sizes-medium-pressed-container-shape, var(--md-sys-shape-corner-medium, 12px));
+    --button-group-label-font: var(--md-comp-button-sizes-medium-typography-font);
+    --button-group-label-size: var(--md-comp-button-sizes-medium-typography-size);
+    --button-group-label-weight: var(--md-comp-button-sizes-medium-typography-weight);
+    --button-group-label-line-height: var(--md-comp-button-sizes-medium-typography-line-height);
+    --button-group-label-tracking: var(--md-comp-button-sizes-medium-typography-tracking);
+}
+
+.sizeLarge {
+    --button-group-spacing: 8px;
+    --button-group-inner-radius: 8px;
+    --button-group-height: var(--md-comp-button-sizes-large-container-height, 96px);
+    --button-group-padding-inline: var(--md-comp-button-sizes-large-content-padding-inline, 48px);
+    --button-group-padding-block: var(--md-comp-button-sizes-large-content-padding-block, 32px);
+    --button-group-icon-size: var(--md-comp-button-sizes-large-icon-size, 32px);
+    --button-group-icon-label-space: var(--md-comp-button-sizes-large-icon-label-space, 12px);
+    --button-group-outline-width: var(--md-comp-button-sizes-large-outlined-outline-width, 2px);
+    --button-group-shape-round: var(--md-comp-button-sizes-large-container-shape-round, var(--md-sys-shape-corner-full, 999px));
+    --button-group-shape-square: var(--md-comp-button-sizes-large-container-shape-square, var(--md-sys-shape-corner-extra-large, 28px));
+    --button-group-pressed-shape: var(--md-comp-button-sizes-large-pressed-container-shape, var(--md-sys-shape-corner-large, 16px));
+    --button-group-label-font: var(--md-comp-button-sizes-large-typography-font);
+    --button-group-label-size: var(--md-comp-button-sizes-large-typography-size);
+    --button-group-label-weight: var(--md-comp-button-sizes-large-typography-weight);
+    --button-group-label-line-height: var(--md-comp-button-sizes-large-typography-line-height);
+    --button-group-label-tracking: var(--md-comp-button-sizes-large-typography-tracking);
+}
+
+.sizeExtraLarge {
+    --button-group-spacing: 8px;
+    --button-group-inner-radius: 12px;
+    --button-group-height: var(--md-comp-button-sizes-extra-large-container-height, 136px);
+    --button-group-padding-inline: var(--md-comp-button-sizes-extra-large-content-padding-inline, 64px);
+    --button-group-padding-block: var(--md-comp-button-sizes-extra-large-content-padding-block, 48px);
+    --button-group-icon-size: var(--md-comp-button-sizes-extra-large-icon-size, 40px);
+    --button-group-icon-label-space: var(--md-comp-button-sizes-extra-large-icon-label-space, 16px);
+    --button-group-outline-width: var(--md-comp-button-sizes-extra-large-outlined-outline-width, 3px);
+    --button-group-shape-round: var(--md-comp-button-sizes-extra-large-container-shape-round, var(--md-sys-shape-corner-full, 999px));
+    --button-group-shape-square: var(--md-comp-button-sizes-extra-large-container-shape-square, var(--md-sys-shape-corner-extra-large, 28px));
+    --button-group-pressed-shape: var(--md-comp-button-sizes-extra-large-pressed-container-shape, var(--md-sys-shape-corner-large, 16px));
+    --button-group-label-font: var(--md-comp-button-sizes-extra-large-typography-font);
+    --button-group-label-size: var(--md-comp-button-sizes-extra-large-typography-size);
+    --button-group-label-weight: var(--md-comp-button-sizes-extra-large-typography-weight);
+    --button-group-label-line-height: var(--md-comp-button-sizes-extra-large-typography-line-height);
+    --button-group-label-tracking: var(--md-comp-button-sizes-extra-large-typography-tracking);
+}
+
+.shapeRound {
+    --button-group-outer-radius: var(--button-group-shape-round, var(--md-sys-shape-corner-full, 999px));
+}
+
+.shapeSquare {
+    --button-group-outer-radius: var(--button-group-shape-square, var(--md-sys-shape-corner-medium, 12px));
+}
+
 .root > * {
     position: relative;
     min-width: 0;
@@ -23,28 +162,142 @@
     z-index: 1;
 }
 
+/*
+ * Explicit group size wins over a child Button's own size class: these
+ * declarations sit on the child itself with higher specificity than
+ * Button's single-class size rules, and Button derives its height,
+ * padding, icon, typography and shapes from these variables.
+ * ToggleButton instead reads the size from context. Other children
+ * only get the minimum height.
+ */
+.root.sized > *:not([data-slot="button-group-separator"]) {
+    --button-container-height: var(--button-group-height);
+    --button-content-padding-inline: var(--button-group-padding-inline);
+    --button-content-padding-block: var(--button-group-padding-block);
+    --button-icon-size: var(--button-group-icon-size);
+    --button-icon-label-space: var(--button-group-icon-label-space);
+    --button-outlined-outline-width: var(--button-group-outline-width);
+    --button-shape-round: var(--button-group-shape-round);
+    --button-shape-square: var(--button-group-shape-square);
+    --button-pressed-container-shape: var(--button-group-pressed-shape);
+    --button-label-font: var(--button-group-label-font);
+    --button-label-size: var(--button-group-label-size);
+    --button-label-weight: var(--button-group-label-weight);
+    --button-label-line-height: var(--button-group-label-line-height);
+    --button-label-tracking: var(--button-group-label-tracking);
+    min-height: var(--button-group-height);
+}
+
+/*
+ * Explicit shape in a standard group: point Button's container shape
+ * at the child's own round/square shape for its (possibly grouped)
+ * size, overriding the child's `shape` prop.
+ */
+.root.standard.shaped.shapeRound > *:not([data-slot="button-group-separator"]) {
+    --button-container-shape: var(--button-shape-round, var(--md-sys-shape-corner-full, 999px));
+}
+
+.root.standard.shaped.shapeSquare > *:not([data-slot="button-group-separator"]) {
+    --button-container-shape: var(--button-shape-square, var(--md-sys-shape-corner-medium, 12px));
+}
+
+/* Spring the grow/compress and corner morphs; keep colour transitions. */
+.root > *:not([data-slot="button-group-separator"]) {
+    transition:
+        transform var(--yakad-motion-spring-spatial-duration, 500ms) var(--yakad-motion-spring-spatial-easing, var(--md-sys-motion-easing-emphasized, cubic-bezier(0.2, 0, 0, 1))),
+        border-radius var(--yakad-motion-spring-spatial-duration, 500ms) var(--yakad-motion-spring-spatial-easing, var(--md-sys-motion-easing-emphasized, cubic-bezier(0.2, 0, 0, 1))),
+        background-color var(--md-sys-motion-duration-short3, 150ms) var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
+        border-color var(--md-sys-motion-duration-short3, 150ms) var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
+        color var(--md-sys-motion-duration-short3, 150ms) var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
+        box-shadow var(--md-sys-motion-duration-short3, 150ms) var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+/* Standard: pressed/selected grows, neighbours compress. */
+.root.standard.horizontal > *:is(:active:not(:disabled), [aria-pressed="true"], [aria-checked="true"], [data-selected="true"]):not([data-slot="button-group-text"]) {
+    z-index: 1;
+    transform: scaleX(1.06);
+}
+
+.root.standard.horizontal:has(> *:is(:active:not(:disabled), [aria-pressed="true"], [aria-checked="true"], [data-selected="true"])) > *:not(:is(:active:not(:disabled), [aria-pressed="true"], [aria-checked="true"], [data-selected="true"])):not([data-slot="button-group-separator"]):not([data-slot="button-group-text"]) {
+    transform: scaleX(0.97);
+}
+
+.root.standard.vertical > *:is(:active:not(:disabled), [aria-pressed="true"], [aria-checked="true"], [data-selected="true"]):not([data-slot="button-group-text"]) {
+    z-index: 1;
+    transform: scaleY(1.06);
+}
+
+.root.standard.vertical:has(> *:is(:active:not(:disabled), [aria-pressed="true"], [aria-checked="true"], [data-selected="true"])) > *:not(:is(:active:not(:disabled), [aria-pressed="true"], [aria-checked="true"], [data-selected="true"])):not([data-slot="button-group-separator"]):not([data-slot="button-group-text"]) {
+    transform: scaleY(0.97);
+}
+
+/*
+ * Connected corners. !important holds the inner corners against
+ * Button's pressed-state radius morph, as in SplitButton; the press
+ * is still shown by the state layer. Logical corners keep this
+ * correct in RTL.
+ */
+.root.connected > *:not([data-slot="button-group-separator"]) {
+    border-start-start-radius: var(--button-group-inner-radius) !important;
+    border-start-end-radius: var(--button-group-inner-radius) !important;
+    border-end-start-radius: var(--button-group-inner-radius) !important;
+    border-end-end-radius: var(--button-group-inner-radius) !important;
+}
+
+.root.connected.horizontal > *:first-child:not([data-slot="button-group-separator"]) {
+    border-start-start-radius: var(--button-group-outer-radius) !important;
+    border-end-start-radius: var(--button-group-outer-radius) !important;
+}
+
+.root.connected.horizontal > *:last-child:not([data-slot="button-group-separator"]) {
+    border-start-end-radius: var(--button-group-outer-radius) !important;
+    border-end-end-radius: var(--button-group-outer-radius) !important;
+}
+
+.root.connected.vertical > *:first-child:not([data-slot="button-group-separator"]) {
+    border-start-start-radius: var(--button-group-outer-radius) !important;
+    border-start-end-radius: var(--button-group-outer-radius) !important;
+}
+
+.root.connected.vertical > *:last-child:not([data-slot="button-group-separator"]) {
+    border-end-start-radius: var(--button-group-outer-radius) !important;
+    border-end-end-radius: var(--button-group-outer-radius) !important;
+}
+
+/* Selected morph: every corner takes the outer shape. */
+.root.connected > *:is([aria-pressed="true"], [aria-checked="true"], [data-selected="true"]):not([data-slot="button-group-separator"]):not([data-slot="button-group-text"]) {
+    border-start-start-radius: var(--button-group-outer-radius) !important;
+    border-start-end-radius: var(--button-group-outer-radius) !important;
+    border-end-start-radius: var(--button-group-outer-radius) !important;
+    border-end-end-radius: var(--button-group-outer-radius) !important;
+}
+
 .text {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: var(--yakad-spacing-small, 0.5rem);
     box-sizing: border-box;
-    min-height: 40px;
+    min-height: var(--button-container-height, 40px);
     padding-inline: var(--yakad-spacing-medium, 0.75rem);
     border: 1px solid var(--md-sys-color-outline-variant);
     border-radius: var(--md-sys-shape-corner-small);
     background-color: var(--md-sys-color-surface-container);
     color: var(--md-sys-color-on-surface);
-    font-family: var(--md-sys-typescale-label-large-family);
-    font-size: var(--md-sys-typescale-label-large-size);
-    font-weight: var(--md-sys-typescale-label-large-weight);
-    line-height: var(--md-sys-typescale-label-large-line-height);
-    letter-spacing: var(--md-sys-typescale-label-large-tracking);
+    font-family: var(--button-label-font, var(--md-sys-typescale-label-large-family));
+    font-size: var(--button-label-size, var(--md-sys-typescale-label-large-size));
+    font-weight: var(--button-label-weight, var(--md-sys-typescale-label-large-weight));
+    line-height: var(--button-label-line-height, var(--md-sys-typescale-label-large-line-height));
+    letter-spacing: var(--button-label-tracking, var(--md-sys-typescale-label-large-tracking));
+}
+
+.root.shaped > .text {
+    border-radius: var(--button-group-outer-radius);
 }
 
 .text :global(svg) {
-    width: 1.125rem;
-    height: 1.125rem;
+    width: var(--button-icon-size, 1.125rem);
+    height: var(--button-icon-size, 1.125rem);
     flex-shrink: 0;
 }
 
@@ -60,4 +313,14 @@
 
 .vertical > .separator {
     width: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .root > *:not([data-slot="button-group-separator"]) {
+        transition: none;
+    }
+
+    .root.standard > * {
+        transform: none;
+    }
 }

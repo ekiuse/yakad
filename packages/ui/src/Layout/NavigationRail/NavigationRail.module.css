@@ -1,12 +1,16 @@
 .rail {
     box-sizing: border-box;
     display: flex;
-    flex: 0 0 80px;
+    /* M3 Expressive collapsed rail width. */
+    flex: 0 0 96px;
     flex-direction: column;
     align-items: stretch;
-    width: 80px;
-    min-width: 80px;
+    width: 96px;
+    min-width: 96px;
     min-height: 0;
+    transition:
+        inline-size var(--md-sys-motion-duration-medium2, 300ms) var(--md-sys-motion-easing-emphasized, cubic-bezier(0.2, 0, 0, 1)),
+        flex-basis var(--md-sys-motion-duration-medium2, 300ms) var(--md-sys-motion-easing-emphasized, cubic-bezier(0.2, 0, 0, 1));
 }
 
 .navigation.navigation {
@@ -28,21 +32,128 @@
     padding-inline: var(--yakad-spacing-small);
 }
 
+.rail[data-expanded="true"] .header,
+.rail[data-expanded="true"] .footer {
+    align-items: stretch;
+}
 
+/*
+ * Legacy size presets. The collapsed rail is 96dp; `compact` remains an
+ * explicit legacy 80dp opt-in for existing layouts.
+ */
+/*
+ * The legacy width tokens are still consumed, but floored at the M3
+ * Expressive widths so a stale theme (compact 72 / standard 80) cannot
+ * shrink the collapsed rail below spec.
+ */
 .rail[data-size="compact"] {
-    flex-basis: var(--md-comp-actions-navigation-rail-compact-width, 72px);
-    inline-size: var(--md-comp-actions-navigation-rail-compact-width, 72px);
-    min-inline-size: var(--md-comp-actions-navigation-rail-compact-width, 72px);
+    --yakad-navigation-rail-collapsed-width: max(
+        var(--md-comp-actions-navigation-rail-compact-width, 80px),
+        80px
+    );
+    flex-basis: var(--yakad-navigation-rail-collapsed-width);
+    width: 80px;
+    inline-size: var(--yakad-navigation-rail-collapsed-width);
+    min-inline-size: var(--yakad-navigation-rail-collapsed-width);
 }
 
 .rail[data-size="standard"] {
-    flex-basis: var(--md-comp-actions-navigation-rail-standard-width, 80px);
-    inline-size: var(--md-comp-actions-navigation-rail-standard-width, 80px);
-    min-inline-size: var(--md-comp-actions-navigation-rail-standard-width, 80px);
+    --yakad-navigation-rail-collapsed-width: max(
+        var(--md-comp-actions-navigation-rail-standard-width, 96px),
+        96px
+    );
+    flex-basis: var(--yakad-navigation-rail-collapsed-width);
+    inline-size: var(--yakad-navigation-rail-collapsed-width);
+    min-inline-size: var(--yakad-navigation-rail-collapsed-width);
 }
 
 .rail[data-size="wide"] {
-    flex-basis: var(--md-comp-actions-navigation-rail-wide-width, 96px);
-    inline-size: var(--md-comp-actions-navigation-rail-wide-width, 96px);
-    min-inline-size: var(--md-comp-actions-navigation-rail-wide-width, 96px);
+    --yakad-navigation-rail-collapsed-width: max(
+        var(--md-comp-actions-navigation-rail-wide-width, 96px),
+        96px
+    );
+    flex-basis: var(--yakad-navigation-rail-collapsed-width);
+    inline-size: var(--yakad-navigation-rail-collapsed-width);
+    min-inline-size: var(--yakad-navigation-rail-collapsed-width);
+}
+
+/*
+ * Expanded rail: 220-360dp (the component clamps `expandedWidth` into this
+ * range and publishes it as a custom property; the clamp here also guards
+ * consumers overriding the property directly). Labels sit beside icons via
+ * NavigationBar's horizontal item layout.
+ */
+.rail[data-expanded="true"] {
+    --yakad-navigation-rail-expanded-width-clamped: clamp(
+        220px,
+        var(--yakad-navigation-rail-expanded-width, 256px),
+        360px
+    );
+    flex-basis: var(--yakad-navigation-rail-expanded-width-clamped);
+    inline-size: var(--yakad-navigation-rail-expanded-width-clamped);
+    min-inline-size: 220px;
+    max-inline-size: 360px;
+}
+
+/* Modal rail: fixed overlay above a scrim. */
+.modalRoot {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    display: flex;
+}
+
+.scrim {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--md-sys-color-scrim);
+    opacity: 0.32;
+    cursor: pointer;
+}
+
+.rail[data-variant="modal"] {
+    position: relative;
+    z-index: 1;
+    height: 100%;
+    max-height: 100dvh;
+    overflow-y: auto;
+    background: var(--md-sys-color-surface-container-low);
+    color: var(--md-sys-color-on-surface);
+    border-start-end-radius: var(--md-sys-shape-corner-large);
+    border-end-end-radius: var(--md-sys-shape-corner-large);
+    box-shadow: var(--md-sys-elevation-level3);
+}
+
+.rail[data-variant="modal"] .navigation.navigation {
+    background: transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .rail[data-variant="modal"] {
+        animation: yakad-rail-modal-enter var(--md-sys-motion-duration-medium2, 300ms)
+            var(--md-sys-motion-easing-emphasized-decelerate, cubic-bezier(0.05, 0.7, 0.1, 1));
+    }
+
+    .rail[data-variant="modal"]:dir(rtl) {
+        animation-name: yakad-rail-modal-enter-rtl;
+    }
+
+    @keyframes yakad-rail-modal-enter {
+        from { transform: translateX(-100%); }
+        to { transform: translateX(0); }
+    }
+
+    @keyframes yakad-rail-modal-enter-rtl {
+        from { transform: translateX(100%); }
+        to { transform: translateX(0); }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rail {
+        transition: none;
+    }
 }

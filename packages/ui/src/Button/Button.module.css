@@ -35,11 +35,11 @@
     color: var(--button-content-color);
     box-shadow: var(--button-elevation);
 
-    font-family: var(--md-comp-button-typography-label);
-    font-size: var(--md-sys-typescale-label-large-size);
-    font-weight: var(--md-sys-typescale-label-large-weight);
-    line-height: var(--md-sys-typescale-label-large-line-height);
-    letter-spacing: var(--md-sys-typescale-label-large-tracking);
+    font-family: var(--button-label-font, var(--md-comp-button-typography-label));
+    font-size: var(--button-label-size, var(--md-sys-typescale-label-large-size));
+    font-weight: var(--button-label-weight, var(--md-sys-typescale-label-large-weight));
+    line-height: var(--button-label-line-height, var(--md-sys-typescale-label-large-line-height));
+    letter-spacing: var(--button-label-tracking, var(--md-sys-typescale-label-large-tracking));
 
     text-align: center;
     text-decoration: none;
@@ -67,6 +67,25 @@
     pointer-events: none;
 
     transition: opacity var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
+}
+
+/*
+ * Touch target: extra-small (32px) and small (40px, incl. the default
+ * IconButton) buttons get an invisible hit area expanded to at least
+ * 48x48px without changing layout or the visual container. Symmetric
+ * logical insets keep it identical in RTL and LTR. The inline inset only
+ * grows when the button itself is narrower than 48px (icon-only), and
+ * clicks in the expanded area land on the button itself. A disabled
+ * slotted button has pointer-events: none, so its hit area is inert too.
+ * Ancestors with overflow clipping can still clip the expanded area.
+ */
+.extraSmall::after,
+.small::after {
+    position: absolute;
+    inset-block: calc((var(--button-container-height) - 48px) / 2);
+    inset-inline: min(0px, calc((100% - 48px) / 2));
+
+    content: "";
 }
 
 .root>* {
@@ -256,6 +275,11 @@
     --button-shape-round: var(--md-comp-button-sizes-extra-small-container-shape-round);
     --button-shape-square: var(--md-comp-button-sizes-extra-small-container-shape-square);
     --button-pressed-container-shape: var(--md-comp-button-sizes-extra-small-pressed-container-shape);
+    --button-label-font: var(--md-comp-button-sizes-extra-small-typography-font);
+    --button-label-size: var(--md-comp-button-sizes-extra-small-typography-size);
+    --button-label-weight: var(--md-comp-button-sizes-extra-small-typography-weight);
+    --button-label-line-height: var(--md-comp-button-sizes-extra-small-typography-line-height);
+    --button-label-tracking: var(--md-comp-button-sizes-extra-small-typography-tracking);
 }
 
 .small {
@@ -268,6 +292,11 @@
     --button-shape-round: var(--md-comp-button-sizes-small-container-shape-round);
     --button-shape-square: var(--md-comp-button-sizes-small-container-shape-square);
     --button-pressed-container-shape: var(--md-comp-button-sizes-small-pressed-container-shape);
+    --button-label-font: var(--md-comp-button-sizes-small-typography-font);
+    --button-label-size: var(--md-comp-button-sizes-small-typography-size);
+    --button-label-weight: var(--md-comp-button-sizes-small-typography-weight);
+    --button-label-line-height: var(--md-comp-button-sizes-small-typography-line-height);
+    --button-label-tracking: var(--md-comp-button-sizes-small-typography-tracking);
 }
 
 .medium {
@@ -280,6 +309,11 @@
     --button-shape-round: var(--md-comp-button-sizes-medium-container-shape-round);
     --button-shape-square: var(--md-comp-button-sizes-medium-container-shape-square);
     --button-pressed-container-shape: var(--md-comp-button-sizes-medium-pressed-container-shape);
+    --button-label-font: var(--md-comp-button-sizes-medium-typography-font);
+    --button-label-size: var(--md-comp-button-sizes-medium-typography-size);
+    --button-label-weight: var(--md-comp-button-sizes-medium-typography-weight);
+    --button-label-line-height: var(--md-comp-button-sizes-medium-typography-line-height);
+    --button-label-tracking: var(--md-comp-button-sizes-medium-typography-tracking);
 }
 
 .large {
@@ -292,6 +326,11 @@
     --button-shape-round: var(--md-comp-button-sizes-large-container-shape-round);
     --button-shape-square: var(--md-comp-button-sizes-large-container-shape-square);
     --button-pressed-container-shape: var(--md-comp-button-sizes-large-pressed-container-shape);
+    --button-label-font: var(--md-comp-button-sizes-large-typography-font);
+    --button-label-size: var(--md-comp-button-sizes-large-typography-size);
+    --button-label-weight: var(--md-comp-button-sizes-large-typography-weight);
+    --button-label-line-height: var(--md-comp-button-sizes-large-typography-line-height);
+    --button-label-tracking: var(--md-comp-button-sizes-large-typography-tracking);
 }
 
 .extraLarge {
@@ -304,6 +343,11 @@
     --button-shape-round: var(--md-comp-button-sizes-extra-large-container-shape-round);
     --button-shape-square: var(--md-comp-button-sizes-extra-large-container-shape-square);
     --button-pressed-container-shape: var(--md-comp-button-sizes-extra-large-pressed-container-shape);
+    --button-label-font: var(--md-comp-button-sizes-extra-large-typography-font);
+    --button-label-size: var(--md-comp-button-sizes-extra-large-typography-size);
+    --button-label-weight: var(--md-comp-button-sizes-extra-large-typography-weight);
+    --button-label-line-height: var(--md-comp-button-sizes-extra-large-typography-line-height);
+    --button-label-tracking: var(--md-comp-button-sizes-extra-large-typography-tracking);
 }
 
 .iconOnly {

@@ -1,2 +1,8 @@
 export { ToggleButton, ToggleButtonGroup } from "./ToggleButton";
-export type { ToggleButtonProps, ToggleButtonGroupProps } from "./ToggleButton";
+export type {
+    ToggleButtonGroupProps,
+    ToggleButtonGroupVariant,
+    ToggleButtonProps,
+    ToggleButtonShape,
+    ToggleButtonVariant,
+} from "./ToggleButton";

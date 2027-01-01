@@ -263,18 +263,21 @@
     opacity: var(--card-pressed-state-layer-opacity);
 }
 
-.root:focus-within:not(.disabled) {
+/* Focus state belongs to the interactive card itself only. Using
+   :focus-within also ringed static cards whenever an inner control was
+   focused, implying the whole card was the focused element. */
+.interactive:focus-visible:not(.disabled) {
     box-shadow: var(--card-focus-container-elevation);
     outline: var(--card-focus-indicator-thickness) solid var(--card-focus-indicator-color);
     outline-offset: var(--card-focus-indicator-offset);
 }
 
-.root:focus-within:not(.disabled)::after {
+.interactive:focus-visible:not(.disabled)::after {
     background-color: var(--card-focus-state-layer-color);
     opacity: var(--card-focus-state-layer-opacity);
 }
 
-.outlined:focus-within:not(.disabled) {
+.outlined.interactive:focus-visible:not(.disabled) {
     border-color: var(--card-focus-outline-color);
 }
 

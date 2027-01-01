@@ -44,19 +44,29 @@ const Checkbox = forwardRef<
             error = false,
             disabled = false,
             className,
+            children,
+            "aria-invalid": ariaInvalid,
             ...props
         },
         ref
     ) => {
+        // `error` wins when set; otherwise preserve the caller's
+        // aria-invalid, including an explicit false / "grammar" / "spelling".
+        const invalid =
+            error ||
+            ariaInvalid === true ||
+            ariaInvalid === "true" ||
+            ariaInvalid === "grammar" ||
+            ariaInvalid === "spelling";
         return (
             <CheckboxPrimitive.Root
                 {...props}
                 ref={ref}
                 disabled={disabled}
-                aria-invalid={error || undefined}
-                data-invalid={error ? "" : undefined}
+                aria-invalid={error ? true : ariaInvalid}
+                data-invalid={invalid ? "" : undefined}
                 className={checkboxVariants({
-                    error,
+                    error: invalid,
                     disabled,
                     className,
                 })}
@@ -80,6 +90,7 @@ const Checkbox = forwardRef<
                         />
                     </svg>
                 </CheckboxPrimitive.Indicator>
+                {children}
             </CheckboxPrimitive.Root>
         );
     }

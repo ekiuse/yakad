@@ -5,4 +5,5 @@ export type {
     ToolbarGroupProps,
     ToolbarOrientation,
     ToolbarVariant,
+    ToolbarColorScheme,
 } from "./Toolbar";

@@ -5,6 +5,8 @@ export const navigationBarTokens = {
             elevation: "level2",
             shadowColor: "shadow",
             height: 64,
+            shortHeight: 64,
+            tallHeight: 80,
             shape: "none",
         },
         item: {
@@ -84,6 +86,30 @@ export const navigationBarTokens = {
     horizontal: {
         labelText: {
             font: "labelMedium",
+        },
+        item: {
+            active: {
+                labelText: {
+                    color: "onSecondaryContainer",
+                },
+            },
+            inactive: {
+                hovered: {
+                    stateLayer: {
+                        color: "onSurfaceVariant",
+                    },
+                },
+                focused: {
+                    stateLayer: {
+                        color: "onSurfaceVariant",
+                    },
+                },
+                pressed: {
+                    stateLayer: {
+                        color: "onSurfaceVariant",
+                    },
+                },
+            },
         },
         activeIndicator: {
             height: 40,

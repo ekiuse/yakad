@@ -9,6 +9,30 @@
     border-radius: var(--app-bar-container-shape);
     box-shadow: var(--app-bar-container-elevation);
     color: var(--app-bar-headline-color);
+    transition:
+        background-color var(--md-sys-motion-duration-short3, 150ms) var(--md-sys-motion-easing-standard, ease),
+        box-shadow var(--md-sys-motion-duration-short3, 150ms) var(--md-sys-motion-easing-standard, ease);
+}
+
+.heading {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--yakad-spacing-extra-small, 4px);
+}
+
+.subtitle {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--md-sys-color-on-surface-variant);
+    font-family: var(--md-sys-typescale-body-medium-family);
+    font-size: var(--md-sys-typescale-body-medium-size);
+    font-weight: var(--md-sys-typescale-body-medium-weight);
+    line-height: var(--md-sys-typescale-body-medium-line-height);
+    letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .topRow {
@@ -116,10 +140,14 @@
     grid-template-columns: minmax(48px, 1fr) auto minmax(48px, 1fr);
 }
 
-.centerAligned .headline {
+.centerAligned .heading {
     grid-column: 2;
     grid-row: 1;
+    align-items: center;
     text-align: center;
+}
+
+.centerAligned .headline {
     white-space: nowrap;
 }
 
@@ -159,7 +187,7 @@
     flex-shrink: 0;
 }
 
-.medium .headline {
+.medium .heading {
     margin: auto var(--yakad-spacing-large) var(--yakad-spacing-large);
 }
 
@@ -181,7 +209,12 @@
     --app-bar-trailing-icon-size: var(--md-comp-top-app-bar-large-trailing-icon-size);
     --app-bar-scrolled-elevation: var(--md-comp-top-app-bar-large-on-scroll-container-elevation);
 
-    height: calc(var(--md-comp-top-app-bar-large-container-height) * 1px);
+    /*
+     * M3 Expressive flexible large app bar: 120dp expanded height
+     * (overrides the legacy 152dp large-container token).
+     */
+    height: 120px;
+    min-height: 120px;
 }
 
 .large .topRow {
@@ -189,12 +222,24 @@
     flex-shrink: 0;
 }
 
-.large .headline {
+.large .heading {
     margin: auto var(--yakad-spacing-large) var(--yakad-spacing-large);
 }
 
 /* Scroll State */
 
+/*
+ * On scroll the container shifts from surface to surface-container (in
+ * addition to the on-scroll elevation), per M3 Expressive.
+ */
 .scrolled {
+    --app-bar-container-color: var(--md-sys-color-surface-container);
+    background-color: var(--md-sys-color-surface-container);
     box-shadow: var(--app-bar-scrolled-elevation);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .root {
+        transition: none;
+    }
 }

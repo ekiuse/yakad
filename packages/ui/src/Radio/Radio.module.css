@@ -18,8 +18,9 @@
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    width: var(--md-comp-radio-state-layer-size);
-    height: var(--md-comp-radio-state-layer-size);
+    /* 48px touch target around the 40px state layer. */
+    width: var(--md-comp-radio-target-size, 48px);
+    height: var(--md-comp-radio-target-size, 48px);
     padding: 0;
     border: 0;
     border-radius: 50%;
@@ -33,7 +34,7 @@
 .stateLayer {
     position: absolute;
     z-index: 0;
-    inset: 0;
+    inset: calc((var(--md-comp-radio-target-size, 48px) - var(--md-comp-radio-state-layer-size)) / 2);
     border-radius: 50%;
     background-color: transparent;
     opacity: 0;
@@ -60,6 +61,12 @@
     height: 10px;
     border-radius: 50%;
     background-color: currentColor;
+    animation: yakad-radio-indicator-in var(--yakad-motion-spring-spatial-duration, 500ms) var(--yakad-motion-spring-spatial-easing, var(--md-sys-motion-easing-emphasized, cubic-bezier(0.2, 0, 0, 1)));
+}
+
+@keyframes yakad-radio-indicator-in {
+    from { transform: scale(0.4); }
+    to { transform: scale(1); }
 }
 
 .item[data-state="checked"] {
@@ -100,6 +107,19 @@
     opacity: var(--md-comp-radio-selected-hover-state-layer-opacity);
 }
 
+/* Keyboard focus: visible state layer plus a focus ring hugging it.
+   The layer is painted with color-mix at full opacity so the ring
+   (box-shadow) is not faded by the state-layer opacity. */
+.item:focus-visible .stateLayer {
+    background-color: color-mix(in srgb, var(--md-comp-radio-focus-state-layer-color) calc(var(--md-comp-radio-focus-state-layer-opacity) * 100%), transparent);
+    opacity: 1;
+    box-shadow: 0 0 0 calc(var(--md-sys-state-focus-indicator-thickness, 3) * 1px) var(--md-sys-color-secondary);
+}
+
+.item[data-state="checked"]:focus-visible .stateLayer {
+    background-color: color-mix(in srgb, var(--md-comp-radio-selected-focus-state-layer-color) calc(var(--md-comp-radio-selected-focus-state-layer-opacity) * 100%), transparent);
+}
+
 .item:active .stateLayer {
     background-color: var(--md-comp-radio-pressed-state-layer-color);
     opacity: var(--md-comp-radio-pressed-state-layer-opacity);
@@ -126,10 +146,15 @@
 
 .item:disabled .stateLayer {
     opacity: 0;
+    box-shadow: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
     .stateLayer {
         transition: none;
+    }
+
+    .indicator {
+        animation: none;
     }
 }

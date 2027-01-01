@@ -23,6 +23,7 @@ export interface FlexibleAppBarProps extends Omit<ComponentPropsWithoutRef<"head
     trackScroll?: boolean;
     scrollTarget?: FlexibleAppBarScrollTarget | null;
     scrollThreshold?: number;
+    /** Expanded (large) height in px. M3 Expressive default is 120. */
     expandedHeight?: number;
     collapsedHeight?: number;
     sticky?: boolean;
@@ -41,7 +42,7 @@ const FlexibleAppBar = forwardRef<HTMLElement, FlexibleAppBarProps>(
             trackScroll = false,
             scrollTarget,
             scrollThreshold = 48,
-            expandedHeight = 152,
+            expandedHeight = 120,
             collapsedHeight = 64,
             sticky = false,
             className,
@@ -73,7 +74,7 @@ const FlexibleAppBar = forwardRef<HTMLElement, FlexibleAppBarProps>(
         }, [trackScroll, scrollTarget, scrollThreshold, collapsed, internalCollapsed, onCollapsedChange]);
 
         const safeCollapsedHeight = Math.max(48, Number.isFinite(collapsedHeight) ? collapsedHeight : 64);
-        const safeExpandedHeight = Math.max(safeCollapsedHeight, Number.isFinite(expandedHeight) ? expandedHeight : 152);
+        const safeExpandedHeight = Math.max(safeCollapsedHeight, Number.isFinite(expandedHeight) ? expandedHeight : 120);
         const style = {
             "--yakad-flexible-app-bar-expanded-height": `${safeExpandedHeight}px`,
             "--yakad-flexible-app-bar-collapsed-height": `${safeCollapsedHeight}px`,

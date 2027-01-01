@@ -10,9 +10,11 @@ export {
 } from "./Select";
 export type {
     SelectProps,
+    SelectTriggerForwardedProps,
     SelectTriggerProps,
     SelectContentProps,
     SelectItemProps,
     SelectLabelProps,
     SelectSeparatorProps,
+    SelectFieldVariant,
 } from "./Select";

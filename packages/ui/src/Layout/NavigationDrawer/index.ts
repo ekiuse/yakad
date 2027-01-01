@@ -3,4 +3,5 @@ export type {
     NavigationDrawerProps,
     NavigationDrawerSide,
     NavigationDrawerSize,
+    NavigationDrawerVariant,
 } from "./NavigationDrawer";

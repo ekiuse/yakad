@@ -101,6 +101,17 @@ test("DatePicker exposes keyboard grid navigation and localized calendar labels"
     assert.match(source, /Intl\.DateTimeFormat/);
 });
 
+test("DatePicker calendar container does not share the 7-column row grid class", () => {
+    const source = read("src/DatePicker/DatePicker.tsx");
+    const css = read("src/FormControls.module.css");
+    // Regression: outer role="grid" container previously used styles.dateGrid,
+    // crushing each week row into one of 7 columns.
+    assert.match(source, /className=\{styles\.dateCalendar\} role="grid"/);
+    assert.doesNotMatch(source, /className=\{styles\.dateGrid\} role="grid"/);
+    assert.match(css, /\.dateCalendar \{ display: grid; \}/);
+    assert.match(css, /\.dateGrid \{ display: grid; grid-template-columns: repeat\(7,/);
+});
+
 test("DatePicker date utilities parse valid ISO dates and reject invalid calendar dates", () => {
     assert.equal(toIsoDate(new Date(2026, 11, 7, 12)), "2026-12-07");
     assert.equal(parseIsoDate("2026-02-28")?.getDate(), 28);

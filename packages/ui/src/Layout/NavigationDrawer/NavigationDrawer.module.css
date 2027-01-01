@@ -46,16 +46,53 @@
     border-end-start-radius: var(--md-sys-shape-corner-large);
 }
 
-.dialog[data-size="compact"] {
+.dialog[data-size="compact"],
+.standard[data-size="compact"] {
     --yakad-navigation-drawer-width: 280px;
 }
 
-.dialog[data-size="medium"] {
+.dialog[data-size="medium"],
+.standard[data-size="medium"] {
     --yakad-navigation-drawer-width: 360px;
 }
 
-.dialog[data-size="expanded"] {
+.dialog[data-size="expanded"],
+.standard[data-size="expanded"] {
     --yakad-navigation-drawer-width: 400px;
+}
+
+/*
+ * Standard (permanent, non-modal) drawer: in-flow, always visible, no
+ * scrim/elevation. It participates in layout like a rail, only wider.
+ */
+.standard {
+    box-sizing: border-box;
+    display: flex;
+    flex: 0 0 auto;
+    min-height: 0;
+    height: 100%;
+    color: var(--md-sys-color-on-surface);
+}
+
+.standard .panel {
+    position: relative;
+    inset: auto;
+    width: var(--yakad-navigation-drawer-width, 360px);
+    height: 100%;
+    box-shadow: none;
+    animation: none;
+}
+
+.standard[data-side="start"] .panel {
+    border-inline-end: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.standard[data-side="end"] .panel {
+    border-inline-start: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.panel:focus {
+    outline: none;
 }
 
 .header {
@@ -131,30 +168,66 @@
     outline-offset: calc(var(--md-sys-state-focus-indicator-outer-offset, 2) * 1px);
 }
 
+/*
+ * Slide-in/out. The off-screen transform is logical: it flips with both
+ * `side` and text direction, so a start drawer enters from the left in LTR
+ * and from the right in RTL (and vice versa for an end drawer).
+ */
+.dialog[data-side="start"] {
+    --yakad-drawer-offscreen-transform: translateX(-100%);
+}
+
+.dialog[data-side="end"] {
+    --yakad-drawer-offscreen-transform: translateX(100%);
+}
+
+.dialog[data-side="start"]:dir(rtl) {
+    --yakad-drawer-offscreen-transform: translateX(100%);
+}
+
+.dialog[data-side="end"]:dir(rtl) {
+    --yakad-drawer-offscreen-transform: translateX(-100%);
+}
+
 @media (prefers-reduced-motion: no-preference) {
-    .panel {
-        animation: yakad-drawer-enter 180ms cubic-bezier(0.2, 0, 0, 1);
+    .dialog[open] .panel {
+        animation: yakad-drawer-enter var(--md-sys-motion-duration-medium2, 300ms)
+            var(--md-sys-motion-easing-emphasized-decelerate, cubic-bezier(0.05, 0.7, 0.1, 1));
+    }
+
+    /* Exit: the component keeps the dialog open with data-state="closing"
+       for 200ms so this animation can run before close() removes it. */
+    .dialog[data-state="closing"] .panel {
+        animation: yakad-drawer-exit var(--md-sys-motion-duration-short4, 200ms)
+            var(--md-sys-motion-easing-emphasized-accelerate, cubic-bezier(0.3, 0, 0.8, 0.15))
+            forwards;
+    }
+
+    .dialog[open]::backdrop {
+        animation: yakad-drawer-scrim-enter var(--md-sys-motion-duration-medium2, 300ms) linear;
+    }
+
+    .dialog[data-state="closing"]::backdrop {
+        animation: yakad-drawer-scrim-exit var(--md-sys-motion-duration-short4, 200ms) linear forwards;
     }
 
     @keyframes yakad-drawer-enter {
-        from { opacity: 0.92; transform: translateX(-8px); }
-        to { opacity: 1; transform: translateX(0); }
+        from { transform: var(--yakad-drawer-offscreen-transform, translateX(-100%)); }
+        to { transform: translateX(0); }
     }
 
-    .dialog[data-side="end"] .panel {
-        animation-name: yakad-drawer-enter-end;
+    @keyframes yakad-drawer-exit {
+        from { transform: translateX(0); }
+        to { transform: var(--yakad-drawer-offscreen-transform, translateX(-100%)); }
     }
 
-    .dialog[data-side="start"]:dir(rtl) .panel {
-        animation-name: yakad-drawer-enter-end;
+    @keyframes yakad-drawer-scrim-enter {
+        from { opacity: 0; }
+        to { opacity: 0.32; }
     }
 
-    .dialog[data-side="end"]:dir(rtl) .panel {
-        animation-name: yakad-drawer-enter;
-    }
-
-    @keyframes yakad-drawer-enter-end {
-        from { opacity: 0.92; transform: translateX(8px); }
-        to { opacity: 1; transform: translateX(0); }
+    @keyframes yakad-drawer-scrim-exit {
+        from { opacity: 0.32; }
+        to { opacity: 0; }
     }
 }

@@ -33,18 +33,35 @@
 }
 
 .horizontal[data-item-layout="horizontal"] .list {
-    justify-content: center;
+    justify-content: stretch;
     gap: 0;
 }
 
+/*
+ * Horizontal destinations take proportional widths: each item grows from
+ * its content-sized basis, so a longer label receives a wider share of the
+ * bar instead of every destination being forced to an equal/fixed width.
+ */
 .horizontal[data-item-layout="horizontal"] .listItem {
-    flex: 0 0 auto;
+    flex: 1 1 auto;
+    min-width: 0;
 }
 
 .vertical .list {
     flex-direction: column;
     align-items: center;
     gap: calc(var(--md-comp-navigation-bar-vertical-container-between-space) * 1px);
+}
+
+/* Expanded rail: destinations stretch so the label sits beside the icon. */
+.vertical[data-item-layout="horizontal"] .list {
+    align-items: stretch;
+    padding-inline: var(--yakad-spacing-small, 8px);
+}
+
+.vertical[data-item-layout="horizontal"] .listItem {
+    flex: 0 0 auto;
+    width: 100%;
 }
 
 .listItem {
@@ -80,10 +97,22 @@
     flex: 0 0 auto;
 }
 
-.horizontal[data-item-layout="horizontal"] .item {
+.horizontal[data-item-layout="horizontal"] .item,
+.vertical[data-item-layout="horizontal"] .item {
     flex-direction: row;
+    justify-content: flex-start;
     gap: calc(var(--md-comp-navigation-bar-horizontal-active-indicator-icon-label-space) * 1px);
     padding-inline: calc(var(--md-comp-navigation-bar-horizontal-active-indicator-leading-space) * 1px);
+}
+
+.horizontal[data-item-layout="horizontal"] .item {
+    justify-content: center;
+    width: 100%;
+}
+
+.vertical[data-item-layout="horizontal"] .item {
+    flex: 1;
+    min-height: calc(var(--md-comp-navigation-bar-horizontal-active-indicator-height) * 1px);
 }
 
 .iconSlot {
@@ -115,11 +144,13 @@
     height: calc(var(--md-comp-navigation-bar-vertical-active-indicator-height) * 1px);
 }
 
-.horizontal[data-item-layout="horizontal"] .iconSlot {
+.horizontal[data-item-layout="horizontal"] .iconSlot,
+.vertical[data-item-layout="horizontal"] .iconSlot {
     position: static;
 }
 
-.horizontal[data-item-layout="horizontal"] .activeIndicator {
+.horizontal[data-item-layout="horizontal"] .activeIndicator,
+.vertical[data-item-layout="horizontal"] .activeIndicator {
     width: 100%;
     height: calc(var(--md-comp-navigation-bar-horizontal-active-indicator-height) * 1px);
 }
@@ -232,6 +263,27 @@
     color: var(--md-comp-navigation-bar-common-item-inactive-label-text-color);
 }
 
+/*
+ * Horizontal items place the label inside the active indicator, so the
+ * active label uses on-secondary-container (not secondary). Inactive
+ * horizontal state layers use on-surface-variant.
+ */
+.root[data-item-layout="horizontal"] .item[data-active="true"] .label {
+    color: var(--md-comp-navigation-bar-horizontal-item-active-label-text-color, var(--md-sys-color-on-secondary-container));
+}
+
+.root[data-item-layout="horizontal"] .item[data-active="false"] .stateLayer {
+    background-color: var(--md-comp-navigation-bar-horizontal-item-inactive-hovered-state-layer-color, var(--md-sys-color-on-surface-variant));
+}
+
+.root[data-item-layout="horizontal"] .item[data-active="false"]:focus-visible .stateLayer {
+    background-color: var(--md-comp-navigation-bar-horizontal-item-inactive-focused-state-layer-color, var(--md-sys-color-on-surface-variant));
+}
+
+.root[data-item-layout="horizontal"] .item[data-active="false"]:active .stateLayer {
+    background-color: var(--md-comp-navigation-bar-horizontal-item-inactive-pressed-state-layer-color, var(--md-sys-color-on-surface-variant));
+}
+
 .vertical .label {
     font-family: var(--md-comp-navigation-bar-vertical-label-text-font);
 }
@@ -256,4 +308,16 @@
     border: 0;
 }
 
-.horizontal[data-size="short"] { height: 56px; }
+/*
+ * M3 Expressive heights. `short` (64dp) is the default; `tall` is 80dp.
+ * The former 56dp short bar has been removed.
+ */
+.horizontal[data-size="short"] {
+    height: calc(var(--md-comp-navigation-bar-common-container-short-height, 64) * 1px);
+    min-height: 64px;
+}
+
+.horizontal[data-size="tall"] {
+    height: calc(var(--md-comp-navigation-bar-common-container-tall-height, 80) * 1px);
+    min-height: 80px;
+}

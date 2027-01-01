@@ -18,11 +18,33 @@ export const TooltipTrigger = React.forwardRef<HTMLButtonElement, TooltipTrigger
 );
 TooltipTrigger.displayName = "TooltipTrigger";
 
+export type TooltipVariant = "plain" | "rich";
+
+/**
+ * M3 plain tooltips never show an arrow; only the rich variant may. The
+ * content publishes its variant so a stray <TooltipArrow> inside a plain
+ * tooltip renders nothing instead of breaking the spec.
+ */
+const TooltipVariantContext = React.createContext<TooltipVariant>("plain");
+
 export interface TooltipContentProps extends React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Content> {
+    /** Plain (default, label-small, no arrow) or rich (roomier, arrow allowed). */
+    variant?: TooltipVariant;
     "data-slot"?: string;
 }
 export const TooltipContent = React.forwardRef<HTMLDivElement, TooltipContentProps>(
-    ({ className, sideOffset = 6, collisionPadding = 8, "data-slot": dataSlot = "tooltip-content", ...props }, ref) => (
+    (
+        {
+            className,
+            variant = "plain",
+            sideOffset = 6,
+            collisionPadding = 8,
+            children,
+            "data-slot": dataSlot = "tooltip-content",
+            ...props
+        },
+        ref,
+    ) => (
         <TooltipPrimitive.Portal>
             <TooltipPrimitive.Content
                 {...props}
@@ -30,8 +52,13 @@ export const TooltipContent = React.forwardRef<HTMLDivElement, TooltipContentPro
                 sideOffset={sideOffset}
                 collisionPadding={collisionPadding}
                 data-slot={dataSlot}
+                data-variant={variant}
                 className={cx(styles.tooltipContent, className)}
-            />
+            >
+                <TooltipVariantContext.Provider value={variant}>
+                    {children}
+                </TooltipVariantContext.Provider>
+            </TooltipPrimitive.Content>
         </TooltipPrimitive.Portal>
     ),
 );
@@ -39,8 +66,12 @@ TooltipContent.displayName = "TooltipContent";
 
 export type TooltipArrowProps = React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Arrow> & OverlayDataSlotProps;
 export const TooltipArrow = React.forwardRef<SVGSVGElement, TooltipArrowProps>(
-    ({ className, "data-slot": dataSlot = "tooltip-arrow", ...props }, ref) => (
-        <TooltipPrimitive.Arrow {...props} ref={ref} data-slot={dataSlot} className={cx(styles.tooltipArrow, className)} />
-    ),
+    ({ className, "data-slot": dataSlot = "tooltip-arrow", ...props }, ref) => {
+        const variant = React.useContext(TooltipVariantContext);
+        if (variant !== "rich") return null;
+        return (
+            <TooltipPrimitive.Arrow {...props} ref={ref} data-slot={dataSlot} className={cx(styles.tooltipArrow, className)} />
+        );
+    },
 );
 TooltipArrow.displayName = "TooltipArrow";

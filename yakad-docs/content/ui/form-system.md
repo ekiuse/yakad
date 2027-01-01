@@ -81,9 +81,67 @@ export function PreferencesForm() {
 <TimePicker value={time} onValueChange={setTime} label="Time" mode="input" />
 ```
 
+## Text field variants
+
+`TextField`, `TextArea`, `Select`, and `Autocomplete` share the M3 text-field
+variants: `variant="filled"` (surface-container-highest with a bottom
+indicator) and `variant="outlined"` (transparent container, outline border).
+Defaults preserve each component's previous look — `TextField`/`TextArea`
+default to `filled`, `Select`/`Autocomplete` to `outlined`. They share the
+floating `label`, `supportingText` (replaced by `errorText` while in error),
+`error`, and `leadingIcon`/`trailingIcon` slots; `TextField` also accepts
+`prefix`/`suffix`. On `Select` these props may be set on `Select` itself and
+are forwarded to `SelectTrigger` (trigger props win, ARIA id references
+merge), which is how `FormControl` wiring reaches the combobox button.
+Typing in `Autocomplete` away from the selected option's label clears the
+selection: `onValueChange(undefined)` fires and the hidden `name` input no
+longer submits the stale value.
+
+## Slider and Switch
+
+`Slider` takes an expressive `size`: `xs`/`sm`/`md`/`lg`/`xl` with track
+heights 16/24/40/56/96px (`md` is the default); the narrow handle grows with
+the track and morphs narrower while pressed or dragged. The value indicator
+bubble above the handle shows on hover, focus, and drag by default —
+`showValueIndicator={false}` hides it, `valueFormatter` formats its text,
+and `showValue` additionally renders a persistent value label.
+
+`Switch` shows the M3 check (selected) / close (unselected) icon inside the
+handle by default; `showIcons={false}` restores the plain handle (the
+unselected handle is larger with icons so the glyph fits).
+
+## SearchBar
+
+`SearchBar` is always 56px tall (`size="small"` is deprecated and maps to
+56px). The clear button appears only when there is a value and the field is
+neither `disabled` nor `readOnly`; clearing fires `onChange` (reading `""`),
+`onValueChange("")`, and `onClear`, and keeps focus in the field.
+
+`variant="fullScreen"` turns the bar into the expanding full-screen search
+view: focusing opens a modal dialog with a back button, divider, and
+suggestions — pass string suggestions via `suggestions` (rendered as
+selectable rows, reported through `onSuggestionSelect`) or arbitrary
+content as `children`. Control it with `open`/`defaultOpen`/`onOpenChange`;
+`onBack`/`backLabel` cover the back button, and Escape dismisses the view.
+The default `variant="docked"` renders the bar in place.
+
+## DatePicker confirm mode
+
+`DatePicker` uses M3 confirm mode: picking a day (or Today/Clear) only edits
+a draft shown in the headline — `onValueChange` does not fire and the
+submitted value does not change until OK (`confirmLabel`) commits it.
+Cancel, Escape, and outside dismissal revert to the committed value.
+
 ## Form integration
 
-`FormField` creates a stable control ID and provides `name`, `disabled`, `required`, and validation state to `FormControl`. `FormControl` clones its single control child and connects `aria-invalid` and `aria-describedby` to the field description and message. Use `error` as a message string to render it automatically through `FormMessage`.
+`FormField` creates a stable control ID and provides `name`, `disabled`,
+`required`, and validation state to `FormControl`. `FormControl` clones its
+single control child with that `id`/`name` and connects `aria-labelledby`,
+`aria-invalid`, `aria-required`, and `aria-describedby` to the label,
+description, and message parts that actually render — including composite
+controls such as `Select`, whose trigger receives the id and ARIA
+references. Use `error` as a message string to render it automatically
+through `FormMessage`.
 
 ## Rendering boundaries
 
@@ -100,4 +158,10 @@ Interactive controls (`Switch`, `Slider`, `Chip`, `Select`, `SearchBar`, `Autoco
 
 ### Required validation for composite pickers
 
-`DatePicker` and `TimePicker` render button triggers and submit their ISO/time value through a hidden input when `name` is provided. Their `required` prop exposes the required state to assistive technology; native browser constraint validation does not validate a hidden input. Validate the selected value in the form layer and pass the resulting message through `error` (or `FormField error`). `Autocomplete` additionally applies custom validity until an option is selected.
+`DatePicker` and `TimePicker` render button triggers and submit their
+ISO/time value through a visually hidden native `date`/`time` input (not
+`type="hidden"`, which is barred from constraint validation), so `required`
+blocks an empty submit natively and hands focus to the trigger when
+validation fails; the required state is also exposed to assistive
+technology. `Autocomplete` submits through a hidden input and additionally
+applies custom validity until an option is selected.

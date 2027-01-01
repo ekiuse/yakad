@@ -78,19 +78,28 @@ const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
                 const maxPosition = orientation === "horizontal"
                     ? node.scrollWidth - node.clientWidth
                     : node.scrollHeight - node.clientHeight;
+                // The last slide usually cannot scroll all the way to the
+                // start edge (scrolling clamps at maxPosition), so "closest
+                // to the start edge" would never select it. Treat reaching
+                // the end of the scroll range as reaching the last slide.
+                let atEnd = false;
                 if (isRtl) {
                     const minimumScroll = node.clientWidth - node.scrollWidth;
                     setCanScrollPrevious(position < -1);
                     setCanScrollNext(position > minimumScroll + 1);
+                    atEnd = minimumScroll < -1 && position <= minimumScroll + 1;
                 } else {
                     setCanScrollPrevious(position > 1);
                     setCanScrollNext(position < maxPosition - 1);
+                    atEnd = maxPosition > 1 && position >= maxPosition - 1;
                 }
 
                 const slides = Array.from(node.children) as HTMLElement[];
                 const containerRect = node.getBoundingClientRect();
                 setItemCount(slides.length);
-                if (slides.length) {
+                if (slides.length && atEnd) {
+                    setActiveIndex(slides.length - 1);
+                } else if (slides.length) {
                     let closestIndex = 0;
                     let closestDistance = Number.POSITIVE_INFINITY;
                     slides.forEach((slide, index) => {
@@ -144,8 +153,19 @@ const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
 
         const goTo = (index: number) => {
             const node = contentRef.current;
-            const slide = node?.children.item(index) as HTMLElement | null;
-            if (!node || !slide) return;
+            if (!node || node.children.length === 0) return;
+            const targetIndex = Math.min(
+                Math.max(index, 0),
+                node.children.length - 1,
+            );
+            const slide = node.children.item(targetIndex) as HTMLElement | null;
+            if (!slide) return;
+            // Reflect the target immediately: scrolling to the last slide
+            // clamps before it reaches the start edge, so scroll position
+            // alone may never report it as active. Scroll handling above
+            // keeps this in sync (including the at-end last slide) as the
+            // scroll settles or the user scrolls away.
+            setActiveIndex(targetIndex);
             const behavior: ScrollBehavior = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
                 ? "auto"
                 : "smooth";
@@ -202,7 +222,7 @@ const CarouselContent = forwardRef<HTMLDivElement, CarouselContentProps>(
             <div
                 {...props}
                 ref={setRef}
-                role="list"
+                role="group"
                 tabIndex={0}
                 aria-label="Carousel slides"
                 data-slot="carousel-content"
@@ -225,15 +245,18 @@ export interface CarouselItemProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 const CarouselItem = forwardRef<HTMLDivElement, CarouselItemProps>(
-    function CarouselItem({ size = "medium", className, ...props }, ref) {
+    function CarouselItem({ size = "medium", className, "aria-label": ariaLabel, ...props }, ref) {
         const slide = useContext(CarouselSlideContext);
         return (
             <div
                 {...props}
                 ref={ref}
-                role="listitem"
+                // A labelled group (per the WAI carousel pattern) names the
+                // slide's position without replacing the accessible content
+                // inside it, unlike a listitem with an aria-label.
+                role="group"
                 aria-roledescription="slide"
-                aria-label={slide ? `${slide.index + 1} of ${slide.count}` : undefined}
+                aria-label={ariaLabel ?? (slide ? `${slide.index + 1} of ${slide.count}` : undefined)}
                 data-slot="carousel-item"
                 className={carouselItemVariants({ size, className })}
             />
@@ -255,10 +278,11 @@ const CarouselPrevious = forwardRef<HTMLButtonElement, CarouselControlProps>(
                 aria-label={label}
                 disabled={props.disabled || !canScrollPrevious}
                 data-slot="carousel-previous"
+                data-orientation={orientation}
                 className={[styles.control, className].filter(Boolean).join(" ")}
                 onClick={(event) => { scroll(-1); onClick?.(event); }}
             >
-                <span aria-hidden="true">{orientation === "horizontal" ? "‹" : "⌃"}</span>
+                <span aria-hidden="true" className={styles.controlIcon}>{orientation === "horizontal" ? "‹" : "⌃"}</span>
             </button>
         );
     },
@@ -276,10 +300,11 @@ const CarouselNext = forwardRef<HTMLButtonElement, CarouselControlProps>(
                 aria-label={label}
                 disabled={props.disabled || !canScrollNext}
                 data-slot="carousel-next"
+                data-orientation={orientation}
                 className={[styles.control, className].filter(Boolean).join(" ")}
                 onClick={(event) => { scroll(1); onClick?.(event); }}
             >
-                <span aria-hidden="true">{orientation === "horizontal" ? "›" : "⌄"}</span>
+                <span aria-hidden="true" className={styles.controlIcon}>{orientation === "horizontal" ? "›" : "⌄"}</span>
             </button>
         );
     },

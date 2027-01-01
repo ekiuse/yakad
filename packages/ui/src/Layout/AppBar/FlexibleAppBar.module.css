@@ -5,13 +5,14 @@
     box-sizing: border-box;
     flex-direction: column;
     inline-size: 100%;
-    block-size: var(--yakad-flexible-app-bar-expanded-height, 152px);
+    block-size: var(--yakad-flexible-app-bar-expanded-height, 120px);
     overflow: clip;
     background: var(--md-sys-color-surface);
     color: var(--md-sys-color-on-surface);
     box-shadow: var(--md-sys-elevation-level0, none);
     transition:
         block-size var(--md-sys-motion-duration-medium4, 400ms) var(--md-sys-motion-easing-emphasized, cubic-bezier(.2, 0, 0, 1)),
+        background-color var(--md-sys-motion-duration-short3, 150ms) var(--md-sys-motion-easing-standard, ease),
         box-shadow var(--md-sys-motion-duration-short3, 150ms) var(--md-sys-motion-easing-standard, ease);
 }
 
@@ -22,6 +23,8 @@
 
 .root[data-collapsed="true"] {
     block-size: var(--yakad-flexible-app-bar-collapsed-height, 64px);
+    /* Scrolled/collapsed container shifts to surface-container. */
+    background: var(--md-sys-color-surface-container);
     box-shadow: var(--md-sys-elevation-level2, 0 3px 8px rgb(0 0 0 / 14%));
 }
 
