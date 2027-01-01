@@ -16,18 +16,30 @@ export type SwitchProps = Omit<
 };
 
 const Switch = forwardRef<ElementRef<typeof SwitchPrimitive.Root>, SwitchProps>(
-    function Switch({ error = false, className, ...props }, ref) {
+    function Switch(
+        { error = false, className, children, "aria-invalid": ariaInvalid, ...props },
+        ref,
+    ) {
+        // `error` wins when set; otherwise preserve the caller's
+        // aria-invalid, including an explicit false / "grammar" / "spelling".
+        const invalid =
+            error ||
+            ariaInvalid === true ||
+            ariaInvalid === "true" ||
+            ariaInvalid === "grammar" ||
+            ariaInvalid === "spelling";
         return (
             <SwitchPrimitive.Root
                 {...props}
                 ref={ref}
                 data-slot="switch"
                 data-yakad-state=""
-                data-invalid={error ? "true" : undefined}
-                aria-invalid={error || undefined}
+                data-invalid={invalid ? "true" : undefined}
+                aria-invalid={error ? true : ariaInvalid}
                 className={[styles.switchRoot, className].filter(Boolean).join(" ")}
             >
                 <SwitchPrimitive.Thumb className={styles.switchThumb} />
+                {children}
             </SwitchPrimitive.Root>
         );
     },

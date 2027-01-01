@@ -32,11 +32,25 @@ export interface LabelProps
 const Label = React.forwardRef<
     React.ElementRef<typeof LabelPrimitive.Root>,
     LabelProps
->(function Label({ className, size, disabled, ...props }, ref) {
+>(function Label(
+    { className, size, disabled, onClick, "aria-disabled": ariaDisabled, ...props },
+    ref,
+) {
     return (
         <LabelPrimitive.Root
             {...props}
             ref={ref}
+            aria-disabled={disabled ? true : ariaDisabled}
+            onClick={(event) => {
+                // Disabled is more than styling: prevent the label's default
+                // activation of its associated control (and don't run the
+                // caller's handler), matching a disabled form control.
+                if (disabled) {
+                    event.preventDefault();
+                    return;
+                }
+                onClick?.(event);
+            }}
             data-slot="label"
             data-disabled={disabled ? "true" : undefined}
             className={[labelVariants({ size, disabled }), className].filter(Boolean).join(" ")}

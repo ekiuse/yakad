@@ -50,6 +50,12 @@
 .extraLarge { --yakad-input-height: 4.5rem; padding-inline: 1.5rem; }
 
 .root[data-invalid="true"] { border-color: var(--md-sys-color-error); caret-color: var(--md-sys-color-error); }
+/* The error border must survive hover/focus, whose rules above would
+   otherwise win on specificity (including the filled variant's
+   border-block-end). The extra attribute selector outranks them. */
+.root[data-invalid="true"]:hover:not(:disabled),
+.root[data-invalid="true"]:focus:not(:disabled),
+.root[data-invalid="true"]:focus-visible:not(:disabled) { border-color: var(--md-sys-color-error); }
 .root:disabled {
     border-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
     background: color-mix(in srgb, var(--md-sys-color-on-surface) 4%, transparent);

@@ -11,7 +11,7 @@ import {
 } from "react";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import styles from "../FormControls.module.css";
-import { parseIsoDate, toIsoDate, shiftCalendarMonth } from "./date-utils";
+import { addCalendarMonths, localeWeekStartsOn, parseIsoDate, shiftCalendarMonth, toIsoDate } from "./date-utils";
 
 export type DatePickerWeekStart = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -44,50 +44,80 @@ export interface DatePickerProps {
     className?: string;
 }
 
-
-const DatePicker = ({
-    id,
-    name,
-    label,
-    value,
-    defaultValue,
-    onValueChange,
-    min,
-    max,
-    disabledDates,
-    locale = "en",
-    dir,
-    weekStartsOn = 0,
-    placeholder = "Select date",
-    supportingText,
-    error = false,
-    "aria-invalid": ariaInvalid,
-    "aria-describedby": ariaDescribedBy,
-    "aria-labelledby": ariaLabelledBy,
-    disabled = false,
-    required = false,
-    todayLabel = "Today",
-    clearLabel = "Clear",
-    previousMonthLabel = "Previous month",
-    nextMonthLabel = "Next month",
-    calendarLabel = "Choose date",
-    className,
-}: DatePickerProps) => {
+const DatePicker = (props: DatePickerProps) => {
+    const {
+        id,
+        name,
+        label,
+        value,
+        defaultValue,
+        onValueChange,
+        min,
+        max,
+        disabledDates,
+        locale = "en",
+        dir: dirProp,
+        weekStartsOn: weekStartsOnProp,
+        placeholder = "Select date",
+        supportingText,
+        error = false,
+        "aria-invalid": ariaInvalid,
+        "aria-describedby": ariaDescribedBy,
+        "aria-labelledby": ariaLabelledBy,
+        disabled = false,
+        required = false,
+        todayLabel = "Today",
+        clearLabel = "Clear",
+        previousMonthLabel = "Previous month",
+        nextMonthLabel = "Next month",
+        calendarLabel = "Choose date",
+        className,
+    } = props;
+    // Controlled iff the caller passed `value` at all, so a controlled
+    // picker can be cleared by passing `value={undefined}` instead of
+    // falling back to stale internal state.
+    const isControlled = "value" in props;
     const generatedId = useId();
     const controlId = id ?? generatedId;
+    const labelId = `${controlId}-label`;
+    const valueId = `${controlId}-value`;
     const [internalValue, setInternalValue] = useState<string | undefined>(defaultValue);
-    const currentValue = value ?? internalValue;
+    const currentValue = isControlled ? value : internalValue;
     const currentDate = parseIsoDate(currentValue);
     const [open, setOpen] = useState(false);
+    const rootRef = useRef<HTMLDivElement>(null);
     const calendarRef = useRef<HTMLDivElement>(null);
+    // Set only when focus should move into the grid: opening the popover or
+    // arrow-key navigation between days. Month prev/next clicks must keep
+    // focus on the nav button instead of stealing it to a day cell.
+    const focusDayRef = useRef(false);
+    const [detectedDir, setDetectedDir] = useState<"ltr" | "rtl" | undefined>(undefined);
+    // The popover is portalled out of any `dir="rtl"` ancestor, so detect
+    // the direction from the trigger's subtree and re-apply it to the
+    // content (an explicit `dir` prop always wins).
+    const dir = dirProp ?? detectedDir;
     const [focusedDate, setFocusedDate] = useState<string | undefined>(currentValue);
     const [visibleMonth, setVisibleMonth] = useState(() => {
-        const initial = parseIsoDate(value ?? defaultValue) ?? new Date();
+        const initial = parseIsoDate(isControlled ? value : defaultValue) ?? new Date();
         return new Date(initial.getFullYear(), initial.getMonth(), 1, 12);
     });
     const invalid = Boolean(error) || ariaInvalid === true || ariaInvalid === "true";
     const errorText = typeof error === "string" ? error : undefined;
     const supportingTextId = `${controlId}-supporting-text`;
+    // Explicit `weekStartsOn` wins; otherwise derive it from the locale
+    // (fa-IR -> Saturday, de-DE -> Monday, en -> Sunday).
+    const weekStartsOn = useMemo(
+        () => weekStartsOnProp ?? localeWeekStartsOn(locale),
+        [locale, weekStartsOnProp],
+    );
+
+    const detectDir = () => {
+        if (dirProp) return;
+        const ancestorDir = rootRef.current?.closest("[dir]")?.getAttribute("dir");
+        setDetectedDir(ancestorDir === "rtl" || ancestorDir === "ltr" ? ancestorDir : undefined);
+    };
+
+    useEffect(detectDir, [dirProp]);
 
     useEffect(() => {
         const nextDate = parseIsoDate(currentValue);
@@ -97,17 +127,29 @@ const DatePicker = ({
         }
     }, [currentValue]);
 
+    // Calendar choice: the value and the grid are Gregorian ISO dates, so
+    // all formatting is pinned to the `gregory` calendar. Without this a
+    // locale whose default calendar differs (fa-IR -> Jalali) would title
+    // the popover with a Jalali month over Gregorian day cells. The locale
+    // still controls language, numbering system, and week start. There is
+    // deliberately no `calendar` prop: a non-Gregorian title cannot be made
+    // consistent with a Gregorian grid.
     const monthTitle = useMemo(
-        () => new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(visibleMonth),
+        () => new Intl.DateTimeFormat(locale, { calendar: "gregory", month: "long", year: "numeric" }).format(visibleMonth),
         [locale, visibleMonth],
     );
     const weekdayLabels = useMemo(() => {
-        const formatter = new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" });
+        const formatter = new Intl.DateTimeFormat(locale, { calendar: "gregory", weekday: "short", timeZone: "UTC" });
         return Array.from({ length: 7 }, (_, index) => {
             const day = (weekStartsOn + index) % 7;
             return formatter.format(new Date(Date.UTC(2024, 0, 7 + day)));
         });
     }, [locale, weekStartsOn]);
+    const fullDateFormatter = useMemo(
+        () => new Intl.DateTimeFormat(locale, { calendar: "gregory", year: "numeric", month: "long", day: "numeric" }),
+        [locale],
+    );
+    const dayNumberFormatter = useMemo(() => new Intl.NumberFormat(locale), [locale]);
     const calendarCells = useMemo(() => {
         const firstOfMonth = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth(), 1, 12);
         const offset = (firstOfMonth.getDay() - weekStartsOn + 7) % 7;
@@ -116,15 +158,11 @@ const DatePicker = ({
         });
     }, [visibleMonth, weekStartsOn]);
 
-    const formatDate = (date: Date) => new Intl.DateTimeFormat(locale, {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-    }).format(date);
+    const formatDate = (date: Date) => fullDateFormatter.format(date);
 
     const commitDate = (nextDate?: Date) => {
         const nextValue = nextDate ? toIsoDate(nextDate) : undefined;
-        if (value === undefined) setInternalValue(nextValue);
+        if (!isControlled) setInternalValue(nextValue);
         onValueChange?.(nextValue);
         setOpen(false);
     };
@@ -137,23 +175,80 @@ const DatePicker = ({
     };
 
     const today = toIsoDate(new Date());
+    const todayDate = new Date();
     const firstFocusableDate = calendarCells.find((date) =>
         date.getMonth() === visibleMonth.getMonth() && !isDateDisabled(date),
     );
     const firstFocusableIso = firstFocusableDate ? toIsoDate(firstFocusableDate) : undefined;
     const selectedIsFocusable = currentDate ? !isDateDisabled(currentDate) : false;
-    const todayDate = new Date();
+
+    // The single roving tab stop: the focused day when it is an enabled day
+    // of the visible month, else the selected day in this month, else the
+    // first enabled day. This keeps a valid tabIndex=0 cell after month
+    // changes even if `focusedDate` points outside the visible month.
+    const inVisibleMonth = (date?: Date) => Boolean(date)
+        && date!.getMonth() === visibleMonth.getMonth()
+        && date!.getFullYear() === visibleMonth.getFullYear();
+    const focusedParsed = parseIsoDate(focusedDate);
+    const rovingIso = (focusedParsed && inVisibleMonth(focusedParsed) && !isDateDisabled(focusedParsed))
+        ? focusedDate
+        : (currentDate && inVisibleMonth(currentDate) && selectedIsFocusable)
+            ? currentValue
+            : firstFocusableIso
+                ?? calendarCells.filter((date) => !isDateDisabled(date)).map(toIsoDate)[0];
 
     useEffect(() => {
-        if (!open || !focusedDate) return;
+        if (!open || !focusedDate || !focusDayRef.current) return;
+        focusDayRef.current = false;
         calendarRef.current
             ?.querySelector<HTMLButtonElement>(`[data-date="${focusedDate}"]`)
             ?.focus();
     }, [focusedDate, open, visibleMonth]);
 
     const handleOpenChange = (nextOpen: boolean) => {
+        detectDir();
+        if (nextOpen) {
+            focusDayRef.current = true;
+            if (currentDate && selectedIsFocusable) {
+                setVisibleMonth(new Date(currentDate.getFullYear(), currentDate.getMonth(), 1, 12));
+                setFocusedDate(currentValue);
+            } else {
+                // Clamp the remembered day into the month being shown so
+                // the focus target exists in the rendered grid.
+                const base = focusedParsed ?? todayDate;
+                const clamped = addCalendarMonths(
+                    base,
+                    (visibleMonth.getFullYear() - base.getFullYear()) * 12
+                        + (visibleMonth.getMonth() - base.getMonth()),
+                );
+                setFocusedDate(!isDateDisabled(clamped) ? toIsoDate(clamped) : firstFocusableIso ?? toIsoDate(clamped));
+            }
+        } else {
+            focusDayRef.current = false;
+        }
         setOpen(nextOpen);
-        if (nextOpen) setFocusedDate(selectedIsFocusable ? currentValue : firstFocusableIso);
+    };
+
+    const navigateMonth = (amount: number) => {
+        // Keep focus on the nav button; only move the roving day, clamped
+        // into the newly visible month (same day-of-month where possible,
+        // otherwise the nearest enabled day of that month).
+        focusDayRef.current = false;
+        const targetMonth = shiftCalendarMonth(visibleMonth, amount);
+        const base = focusedParsed ?? currentDate ?? todayDate;
+        const monthDelta = (targetMonth.getFullYear() - base.getFullYear()) * 12
+            + (targetMonth.getMonth() - base.getMonth());
+        let clamped = addCalendarMonths(base, monthDelta);
+        if (isDateDisabled(clamped)) {
+            const daysInMonth = new Date(targetMonth.getFullYear(), targetMonth.getMonth() + 1, 0, 12).getDate();
+            const enabledDay = Array.from({ length: daysInMonth }, (_, index) => index + 1)
+                .map((day) => new Date(targetMonth.getFullYear(), targetMonth.getMonth(), day, 12))
+                .filter((date) => !isDateDisabled(date))
+                .sort((a, b) => Math.abs(a.getDate() - clamped.getDate()) - Math.abs(b.getDate() - clamped.getDate()))[0];
+            if (enabledDay) clamped = enabledDay;
+        }
+        setFocusedDate(toIsoDate(clamped));
+        setVisibleMonth(targetMonth);
     };
 
     const handleDayKeyDown = (event: KeyboardEvent<HTMLButtonElement>, date: Date) => {
@@ -166,8 +261,10 @@ const DatePicker = ({
         else if (event.key === "ArrowDown") nextDate = new Date(date.getFullYear(), date.getMonth(), day + 7, 12);
         else if (event.key === "Home") nextDate = new Date(date.getFullYear(), date.getMonth(), day - ((date.getDay() - weekStartsOn + 7) % 7), 12);
         else if (event.key === "End") nextDate = new Date(date.getFullYear(), date.getMonth(), day + (6 - (date.getDay() - weekStartsOn + 7) % 7), 12);
-        else if (event.key === "PageUp") nextDate = new Date(date.getFullYear(), date.getMonth() - (event.shiftKey ? 12 : 1), day, 12);
-        else if (event.key === "PageDown") nextDate = new Date(date.getFullYear(), date.getMonth() + (event.shiftKey ? 12 : 1), day, 12);
+        // Clamp to the target month's last day: Jan 31 + PageDown is
+        // Feb 28/29, never Mar 2/3.
+        else if (event.key === "PageUp") nextDate = addCalendarMonths(date, event.shiftKey ? -12 : -1);
+        else if (event.key === "PageDown") nextDate = addCalendarMonths(date, event.shiftKey ? 12 : 1);
 
         if (!nextDate) return;
         event.preventDefault();
@@ -185,15 +282,18 @@ const DatePicker = ({
             if (isDateDisabled(nextDate)) return;
         }
         const nextIso = toIsoDate(nextDate);
+        if (nextIso !== toIsoDate(date)) focusDayRef.current = true;
         setFocusedDate(nextIso);
         if (nextDate.getMonth() !== visibleMonth.getMonth() || nextDate.getFullYear() !== visibleMonth.getFullYear()) {
             setVisibleMonth(new Date(nextDate.getFullYear(), nextDate.getMonth(), 1, 12));
         }
     };
 
+    const isRtl = dir === "rtl";
+
     return (
-        <div className={[styles.datePicker, className].filter(Boolean).join(" ")} data-slot="date-picker">
-            {label && <label className={styles.datePickerLabel} htmlFor={controlId}>{label}{required ? " *" : ""}</label>}
+        <div ref={rootRef} className={[styles.datePicker, className].filter(Boolean).join(" ")} data-slot="date-picker">
+            {label && <label id={labelId} className={styles.datePickerLabel} htmlFor={controlId}>{label}{required ? " *" : ""}</label>}
             <PopoverPrimitive.Root open={open} onOpenChange={handleOpenChange}>
                 <PopoverPrimitive.Trigger asChild>
                     <button
@@ -205,13 +305,13 @@ const DatePicker = ({
                         aria-invalid={invalid || undefined}
                         aria-required={required || undefined}
                         aria-describedby={[ariaDescribedBy, (supportingText || errorText) ? supportingTextId : undefined].filter(Boolean).join(" ") || undefined}
-                        aria-labelledby={ariaLabelledBy}
+                        aria-labelledby={[ariaLabelledBy, label ? labelId : undefined, valueId].filter(Boolean).join(" ")}
                         data-invalid={invalid ? "true" : undefined}
                         data-slot="date-picker-trigger"
                         data-yakad-state=""
                         className={styles.dateTrigger}
                     >
-                        <span>{currentDate ? formatDate(currentDate) : placeholder}</span>
+                        <span id={valueId}>{currentDate ? formatDate(currentDate) : placeholder}</span>
                         <span aria-hidden="true">▦</span>
                     </button>
                 </PopoverPrimitive.Trigger>
@@ -227,8 +327,9 @@ const DatePicker = ({
                         <div className={styles.dateHeader}>
                             <span className={styles.dateMonth} aria-live="polite">{monthTitle}</span>
                             <span>
-                                <button type="button" data-yakad-state="" className={styles.dateNav} aria-label={previousMonthLabel} onClick={() => setVisibleMonth((month) => shiftCalendarMonth(month, -1))}>‹</button>
-                                <button type="button" data-yakad-state="" className={styles.dateNav} aria-label={nextMonthLabel} onClick={() => setVisibleMonth((month) => shiftCalendarMonth(month, 1))}>›</button>
+                                {/* Chevrons mirror in RTL: "previous" points right. */}
+                                <button type="button" data-yakad-state="" className={styles.dateNav} aria-label={previousMonthLabel} onClick={() => navigateMonth(-1)}><span aria-hidden="true">{isRtl ? "›" : "‹"}</span></button>
+                                <button type="button" data-yakad-state="" className={styles.dateNav} aria-label={nextMonthLabel} onClick={() => navigateMonth(1)}><span aria-hidden="true">{isRtl ? "‹" : "›"}</span></button>
                             </span>
                         </div>
                         <div ref={calendarRef} className={styles.dateGrid} role="grid" aria-label={monthTitle}>
@@ -254,13 +355,13 @@ const DatePicker = ({
                                                     data-outside={outside ? "true" : "false"}
                                                     aria-label={formatDate(date)}
                                                     aria-current={iso === today ? "date" : undefined}
-                                                    tabIndex={iso === (focusedDate ?? (selectedIsFocusable ? currentValue : firstFocusableIso)) ? 0 : -1}
+                                                    tabIndex={iso === rovingIso ? 0 : -1}
                                                     disabled={isDateDisabled(date)}
                                                     onFocus={() => setFocusedDate(iso)}
                                                     onKeyDown={(event) => handleDayKeyDown(event, date)}
                                                     onClick={() => commitDate(date)}
                                                 >
-                                                    {date.getDate()}
+                                                    {dayNumberFormatter.format(date.getDate())}
                                                 </button>
                                             </div>
                                         );
@@ -275,7 +376,7 @@ const DatePicker = ({
                     </PopoverPrimitive.Content>
                 </PopoverPrimitive.Portal>
             </PopoverPrimitive.Root>
-            {name && <input type="hidden" name={name} value={currentValue ?? ""} disabled={disabled} />}
+            {name && <input type="hidden" name={name} value={currentValue ?? ""} disabled={disabled} required={required} />}
             {(supportingText || errorText) && (
                 <span id={supportingTextId} className={[styles.dateSupporting, invalid ? styles.dateError : undefined].filter(Boolean).join(" ")}>
                     {errorText ?? supportingText}

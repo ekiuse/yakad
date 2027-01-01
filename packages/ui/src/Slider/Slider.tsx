@@ -22,9 +22,13 @@ export type SliderProps = Omit<
     required?: boolean;
 };
 
+function isInvalidValue(value: unknown): boolean {
+    return value === true || value === "true" || value === "grammar" || value === "spelling";
+}
+
 const Slider = forwardRef<ElementRef<typeof SliderPrimitive.Root>, SliderProps>(
-    function Slider(
-        {
+    function Slider(props, ref) {
+        const {
             label,
             error = false,
             name,
@@ -39,21 +43,47 @@ const Slider = forwardRef<ElementRef<typeof SliderPrimitive.Root>, SliderProps>(
             max = 100,
             orientation = "horizontal",
             className,
-            ...props
-        },
-        ref,
-    ) {
-        const accessibleLabel = label ?? (props["aria-label"] as string | undefined);
-        const accessibleLabelledBy = props["aria-labelledby"] as string | undefined;
+            id,
+            "aria-label": ariaLabel,
+            "aria-labelledby": ariaLabelledBy,
+            "aria-describedby": ariaDescribedBy,
+            "aria-invalid": ariaInvalid,
+            "aria-required": ariaRequired,
+            ...restProps
+        } = props;
+
+        // Controlled-ness is decided by the presence of `value`, not by its
+        // current contents: a controlled slider whose value is (temporarily)
+        // undefined must not fall back to stale internal state.
+        const isControlled = "value" in props;
         const [uncontrolledValue, setUncontrolledValue] = useState<number[]>(
             defaultValue ?? [min],
         );
-        const currentValue = value ?? uncontrolledValue;
+        const currentValue = isControlled
+            ? (value ?? defaultValue ?? [min])
+            : uncontrolledValue;
 
         const handleValueChange = (nextValue: number[]) => {
-            if (value === undefined) setUncontrolledValue(nextValue);
+            if (!isControlled) setUncontrolledValue(nextValue);
             onValueChange?.(nextValue);
         };
+
+        // The Root is a plain container; the Thumb carries role="slider".
+        // Route id and every aria-* prop to the Thumb(s) instead of leaving
+        // them duplicated on / stranded at the Root.
+        const rootProps: Record<string, unknown> = {};
+        const thumbAriaProps: Record<string, unknown> = {};
+        for (const [key, propValue] of Object.entries(restProps)) {
+            if (key.startsWith("aria-")) thumbAriaProps[key] = propValue;
+            else rootProps[key] = propValue;
+        }
+
+        const accessibleLabel = label ?? ariaLabel;
+        const invalid = error || isInvalidValue(ariaInvalid);
+        // `error`/`required` win when set; otherwise preserve the caller's
+        // aria-invalid/aria-required, including an explicit false.
+        const thumbAriaInvalid = error ? true : ariaInvalid;
+        const thumbAriaRequired = required ? true : ariaRequired;
 
         return (
             <div className={styles.sliderField} data-slot="slider-field">
@@ -68,7 +98,7 @@ const Slider = forwardRef<ElementRef<typeof SliderPrimitive.Root>, SliderProps>(
                     </div>
                 )}
                 <SliderPrimitive.Root
-                    {...props}
+                    {...rootProps}
                     ref={ref}
                     min={min}
                     max={max}
@@ -76,9 +106,7 @@ const Slider = forwardRef<ElementRef<typeof SliderPrimitive.Root>, SliderProps>(
                     value={currentValue}
                     onValueChange={handleValueChange}
                     data-slot="slider"
-                    data-invalid={error ? "true" : undefined}
-                    aria-invalid={error || undefined}
-                    aria-required={required || undefined}
+                    data-invalid={invalid ? "true" : undefined}
                     disabled={disabled}
                     className={[
                         styles.sliderRoot,
@@ -92,10 +120,25 @@ const Slider = forwardRef<ElementRef<typeof SliderPrimitive.Root>, SliderProps>(
                     {currentValue.map((_, index) => (
                         <SliderPrimitive.Thumb
                             key={index}
+                            {...thumbAriaProps}
+                            id={id ? (index === 0 ? id : `${id}-${index + 1}`) : undefined}
                             data-yakad-state=""
                             className={styles.sliderThumb}
-                            aria-label={accessibleLabel ? (currentValue.length > 1 ? `${accessibleLabel} ${index + 1}` : accessibleLabel) : undefined}
-                            aria-labelledby={accessibleLabelledBy}
+                            aria-label={
+                                // aria-labelledby already names the thumb; do
+                                // not also emit a competing aria-label.
+                                ariaLabelledBy
+                                    ? undefined
+                                    : accessibleLabel
+                                      ? currentValue.length > 1
+                                          ? `${accessibleLabel} ${index + 1}`
+                                          : accessibleLabel
+                                      : undefined
+                            }
+                            aria-labelledby={ariaLabelledBy}
+                            aria-describedby={ariaDescribedBy}
+                            aria-invalid={thumbAriaInvalid}
+                            aria-required={thumbAriaRequired}
                         />
                     ))}
                 </SliderPrimitive.Root>

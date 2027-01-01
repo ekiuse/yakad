@@ -2,9 +2,13 @@
 
 import {
     forwardRef,
+    useCallback,
+    useRef,
     useState,
+    type ChangeEvent,
     type InputHTMLAttributes,
     type ReactNode,
+    type RefCallback,
 } from "react";
 import { cva } from "class-variance-authority";
 import styles from "../FormControls.module.css";
@@ -44,8 +48,8 @@ export interface SearchBarProps extends Omit<InputHTMLAttributes<HTMLInputElemen
 }
 
 const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(
-    function SearchBar(
-        {
+    function SearchBar(props, ref) {
+        const {
             size = "medium",
             variant = "docked",
             label = "Search",
@@ -61,26 +65,86 @@ const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(
             className,
             placeholder = "Search",
             disabled,
+            readOnly,
             "aria-invalid": ariaInvalid,
-            ...props
-        },
-        ref,
-    ) {
+            ...rest
+        } = props;
+
+        // Controlled detection must not rely on `value !== undefined`: a
+        // parent that controls the value clears it by passing `undefined`.
+        // Once the `value` prop has been provided at all, the component
+        // stays controlled, so a stale internal value can never resurface
+        // after the parent clears it.
+        const [wasValueControlled, setWasValueControlled] = useState(false);
+        if ("value" in props && !wasValueControlled) setWasValueControlled(true);
+        const isValueControlled = wasValueControlled || "value" in props;
+
         const [internalValue, setInternalValue] = useState(defaultValue ?? "");
-        const currentValue = value ?? internalValue;
+        const currentValue = isValueControlled ? (value ?? "") : internalValue;
         const hasValue = currentValue.length > 0;
         const isInvalid = ariaInvalid === true || ariaInvalid === "true";
 
+        const inputRef = useRef<HTMLInputElement | null>(null);
+        const setInputRef = useCallback(
+            (node: HTMLInputElement | null) => {
+                inputRef.current = node;
+                if (typeof ref === "function") {
+                    const cleanup = (ref as RefCallback<HTMLInputElement>)(node);
+                    if (typeof cleanup === "function") {
+                        return () => {
+                            inputRef.current = null;
+                            cleanup();
+                        };
+                    }
+                } else if (ref && typeof ref === "object") {
+                    (ref as { current: HTMLInputElement | null }).current = node;
+                }
+                return undefined;
+            },
+            [ref],
+        );
+
         const handleChange: InputHTMLAttributes<HTMLInputElement>["onChange"] = (event) => {
-            if (value === undefined) setInternalValue(event.currentTarget.value);
+            if (!isValueControlled) setInternalValue(event.currentTarget.value);
             onChange?.(event);
             onValueChange?.(event.currentTarget.value);
         };
 
         const handleClear = () => {
-            if (value === undefined) setInternalValue("");
+            if (disabled || readOnly) return;
+            const input = inputRef.current;
+            if (!isValueControlled) setInternalValue("");
+            if (input) {
+                // Reflect the cleared value on the element first so the
+                // change event below reads "" from target/currentTarget,
+                // exactly like a user deleting the text themselves.
+                input.value = "";
+                if (onChange) {
+                    const event = {
+                        target: input,
+                        currentTarget: input,
+                        type: "change",
+                        bubbles: true,
+                        cancelable: false,
+                        defaultPrevented: false,
+                        eventPhase: 2,
+                        isTrusted: false,
+                        timeStamp: Date.now(),
+                        nativeEvent: new Event("input", { bubbles: true }),
+                        preventDefault: () => undefined,
+                        stopPropagation: () => undefined,
+                        persist: () => undefined,
+                        isDefaultPrevented: () => false,
+                        isPropagationStopped: () => false,
+                    } as unknown as ChangeEvent<HTMLInputElement>;
+                    onChange(event);
+                }
+            }
             onValueChange?.("");
             onClear?.();
+            // The clear button unmounts once the value is empty; keep focus
+            // in the search field instead of dropping it to the page body.
+            input?.focus();
         };
 
         return (
@@ -99,18 +163,19 @@ const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(
                     )}
                 </span>
                 <input
-                    {...props}
-                    ref={ref}
+                    {...rest}
+                    ref={setInputRef}
                     type="search"
                     value={currentValue}
                     disabled={disabled}
+                    readOnly={readOnly}
                     placeholder={placeholder}
-                    aria-label={props["aria-label"] ?? label}
+                    aria-label={rest["aria-label"] ?? label}
                     aria-invalid={isInvalid || undefined}
                     onChange={handleChange}
                     className={styles.searchInput}
                 />
-                {clearable && hasValue && !disabled && (
+                {clearable && hasValue && !disabled && !readOnly && (
                     <button type="button" data-yakad-state="" className={styles.searchAction} aria-label={clearLabel} onClick={handleClear}>
                         <span aria-hidden="true">×</span>
                     </button>

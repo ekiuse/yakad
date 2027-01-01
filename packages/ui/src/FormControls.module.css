@@ -110,6 +110,10 @@
 .autocompleteList { position: absolute; z-index: 100; inset-block-start: calc(100% + 4px); inset-inline: 0; max-block-size: 280px; overflow: auto; margin: 0; padding: 4px; border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--md-sys-shape-corner-medium, 12px); background: var(--md-sys-color-surface-container); box-shadow: var(--md-sys-elevation-level2, 0 3px 8px rgb(0 0 0 / 14%)); list-style: none; }
 .autocompleteOption { display: flex; inline-size: 100%; min-block-size: 44px; align-items: center; padding: 0 12px; border: 0; border-radius: 4px; background: transparent; color: var(--md-sys-color-on-surface); font: var(--md-sys-typescale-body-large-font); letter-spacing: var(--md-sys-typescale-body-large-tracking); text-align: start; cursor: pointer; }
 .autocompleteOption:disabled { opacity: .38; cursor: not-allowed; }
+.autocompleteOption:hover:not(:disabled) { background: var(--md-sys-color-surface-container-high); }
+.autocompleteOption[data-active="true"] { background: var(--md-sys-color-surface-container-highest); }
+.autocompleteOption[aria-selected="true"] { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+.autocompleteOption[aria-selected="true"][data-active="true"] { box-shadow: inset 0 0 0 2px var(--md-sys-color-primary); }
 .autocompleteEmpty { padding: 12px; color: var(--md-sys-color-on-surface-variant); font: var(--md-sys-typescale-body-medium-font); letter-spacing: var(--md-sys-typescale-body-medium-tracking); }
 
 .datePicker { display: grid; gap: 6px; inline-size: 100%; }
