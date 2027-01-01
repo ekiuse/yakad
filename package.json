@@ -18,7 +18,7 @@
         "publish:symbols": "cd packages/symbols && npm publish",
         "publish:ui": "cd packages/ui && npm publish",
         "publish:use-interactions": "cd packages/use-interactions && npm publish",
-        "publish:fonts": "cd packages/fonts && npm publish"
+        "publish:fonts": "node packages/fonts/scripts/publish.mjs"
     },
     "devDependencies": {
         "@types/jest": "^30.0.0",

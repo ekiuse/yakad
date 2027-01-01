@@ -10,12 +10,16 @@ You are responsible for following each font's license.
 
 ## Included fonts
 
-`@yakad/fonts` includes:
+`@yakad/fonts` is the small core package. It includes:
 
 - Saudi Quranic fonts from the King Fahd Complex
 - The Iranian Noon font
 - Historical Arabic fonts such as Amiri, Qahiri, and Raqq
-- Two free fonts for each language that could be verified
+- The full catalog of all 132 fonts
+
+Language families ship as separate packages, one per family
+(`@yakad/font-<slug>`, for example `@yakad/font-noto-sans-sc`), so you
+install only the fonts you need instead of the whole ~243 MB collection.
 
 ## Licenses
 
