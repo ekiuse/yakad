@@ -141,6 +141,18 @@ Mount one `TooltipProvider` near the application root to configure shared delay 
 
 `size` accepts `small`, `medium`, `large`, or `full`. `dismissible={false}` prevents Escape and outside-interaction dismissal. The handle is decorative; it does not claim drag-to-dismiss behavior.
 
+## Expressive menu and search overlays
+
+Two expressive patterns manage their own overlay behavior outside the Radix
+menu/popover primitives. `FloatingActionButtonMenu` stacks pill actions
+above a toggle FAB (optional `scrim`): Escape and outside pointer-down
+close it, opening focuses the first enabled action, arrow keys move between
+actions, and closing returns focus to the toggle. `SearchBar`
+`variant="fullScreen"` opens a modal search view (`role="dialog"`,
+`aria-modal`) with a back button and suggestions; focus stays in the field,
+body scroll locks while it is open, Tab is trapped inside the view, and
+Escape dismisses it. See actions-navigation and form-system for their APIs.
+
 ## SSR and styling
 
 Overlay components are Client Components because they manage interactive state, focus, events, and portal behavior. They can be imported and rendered from a Next.js Server Component tree as client boundaries. Keep the application stylesheet import in the app entry point and do not access `window` or `document` from consumer render code.

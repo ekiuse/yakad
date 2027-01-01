@@ -47,6 +47,12 @@ export function App() {
 The provider is a Client Component. It renders its notification viewport in the
 provider subtree and does not access browser globals during server rendering.
 
+A standalone `Snackbar` (no provider) accepts `message`, `action`, `variant`,
+and `onDismiss`. Activating its action runs `action.onAction` and then calls
+`onDismiss`, so the owner can unmount it; the dismiss button renders only
+when `onDismiss` is provided. Provider-queued snackbars dismiss themselves
+the same way after their action runs.
+
 ### Badge
 
 `Badge` supports numeric or textual values, dot mode, max values, zero
@@ -74,7 +80,19 @@ primary-container track. It requires no consumer styling.
 
 `List` provides semantic list structure and optional dividers/density.
 `ListItem` supports leading, headline, supporting, overline, and trailing
-content, plus link and button interaction.
+content, plus link and button interaction. `href` and `onClick` may be
+combined: the item renders a real anchor and both navigation and the handler
+fire (a disabled item does neither).
+
+`lines={1 | 2 | 3}` sets the total text lines and M3 item height (56/72/88px;
+three lines wraps supporting text to two), defaulting to the number of text
+rows present; `supportingLines={1 | 2}` is the equivalent supporting-text
+form and takes precedence. `selected` is visual only — it never implies
+toggle or current-page semantics. Opt in explicitly: `toggle` emits
+`aria-pressed={selected}` on the button (ignored with `href`), and
+`current` emits `aria-current` (`true` becomes `"page"`) for the current
+item in a navigation set. `interactive` renders a real button even without
+`href`/`onClick`.
 
 ```tsx
 <List dividers>
@@ -96,7 +114,9 @@ third-party table-engine dependency.
 - Set `manualSorting` and control `sorting`/`onSortingChange` for server sorting.
 - Optional global filtering uses column `filterValue`, `sortValue`, or primitive `accessor` results.
 - Set `manualFiltering` and control `globalFilter`/`onGlobalFilterChange` for server filtering.
-- Client pagination is built in.
+- Client pagination is built in. An out-of-range `pageIndex` clamps to the
+  last page for rendering, and the correction is reported through
+  `onPaginationChange` once (not repeatedly if the parent ignores it).
 - Set `manualPagination`, `pageCount`, and `totalRows` for server pagination.
 - Row selection can be uncontrolled or controlled through
   `rowSelection`/`onRowSelectionChange`.

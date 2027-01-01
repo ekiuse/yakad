@@ -36,12 +36,30 @@ This contract applies to all public components and is introduced with Phase 1.
 - Do not add interactive roles to non-interactive layout components.
 - Keep focus indicators visible in keyboard navigation and support reduced motion.
 
+## Expressive defaults
+
+Defaults follow Material 3 Expressive and are part of the API contract;
+changing one is a breaking change to document before release. Current
+defaults include: `Button` size `small` (40px, label-large) on the
+extraSmall–extraLarge scale; `ButtonGroup` `standard`, `ToggleButtonGroup`
+`connected`, `ToggleButton` size `medium`; FAB size `regular` (56px) and
+extended FAB `small` (56px); `SplitButton` size `medium`; `Toolbar`
+floating with the standard color scheme; `NavigationBar` `short` (64dp)
+with vertical items; collapsed `NavigationRail` 96dp, expanded 256dp;
+`Slider` size `md` with the value indicator on; `Switch` handle icons on;
+text fields `filled` for `TextField`/`TextArea` and `outlined` for
+`Select`/`Autocomplete`; `SearchBar` docked at 56px; `DatePicker` in
+confirm mode (commit on OK only).
+
 ## Tests
 
 Every public component should eventually have:
 
 - Type/API tests for its public props and exports.
-- Rendering and behavior tests.
+- Rendering and behavior tests. DOM interaction behavior (typing, clearing,
+  activation, clamping, confirm-mode commit) is covered in
+  `packages/ui/tests/interaction.test.tsx`, which renders real components
+  in jsdom with `react-dom/client` and `act`.
 - Accessibility and keyboard tests where interactive.
 - SSR and hydration coverage when it is expected to render on the server.
 - RTL and responsive visual coverage when its layout changes by direction or window class.
